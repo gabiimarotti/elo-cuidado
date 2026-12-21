@@ -20,6 +20,12 @@ Abra `http://localhost:5173` no navegador. Copie `.env.example` para `.env.local
 
 Para entrar como ACS ou gestora, selecione o e-mail de demonstração desejado e use a senha correspondente no arquivo local `.env.demo.local`. Na jornada da paciente, o código fictício `PAC-001` e o PIN `1234` permitem experimentar o acesso público restrito.
 
+## Emissão de acesso à paciente
+
+Em uma paciente da fila ACS ou do painel UBS, selecione **Gerar acesso** e confirme a emissão. O cartão apresenta o código, um PIN de seis dígitos, o link da jornada e um QR Code. Os ícones de cópia ao lado do código e do PIN permitem copiar cada campo individualmente. Uma nova emissão substitui o PIN de seis dígitos anterior. Os PINs fixos de quatro dígitos pertencem exclusivamente aos registros sintéticos de demonstração e permanecem válidos para facilitar a avaliação do hackathon. A emissão requer conexão e autorização da equipe. Uma jornada já consultada pode continuar disponível no dispositivo offline até a próxima verificação online.
+
+Para verificar a funcionalidade sem modificar o ambiente publicado, utilize a instância local `elo-acesso-local` do Supabase. Em um Mac Apple Silicon com CLI compatível, o comando experimental `SUPABASE_EXPERIMENTAL_STACK_ENABLED=1 npx supabase stack start --runtime native --stack elo-acesso-local --exclude realtime,storage,functions,studio,mail,analytics,pooler --eager` inicia o banco, a autenticação e a API locais. Configure `.env.review.local` com a URL e a chave pública dessa instância e as três credenciais sintéticas. Com os perfis de demonstração provisionados, execute `npm run build -- --mode review` ou `npm run dev -- --mode review` para usar somente o ambiente local. Os testes de emissão real em `tests/e2e/patient-access.spec.ts` exigem `VITE_SUPABASE_URL=http://127.0.0.1:54321` no ambiente do processo de teste.
+
 ## Verificações
 
 ```sh

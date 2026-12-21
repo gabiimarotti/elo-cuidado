@@ -2,7 +2,7 @@ import type { Tables } from './database.types'
 import { supabase, clientForUser } from './supabase'
 
 export type Profile = Tables<'perfis_equipe'>
-export type Patient = Omit<Tables<'busca_ativa'>, 'pin_demo'>
+export type Patient = Omit<Tables<'busca_ativa'>, 'pin_demo' | 'pin_acesso'>
 export type Visit = Tables<'historico_visitas'>
 export type ReminderStamp = Pick<
   Tables<'lembretes_simulados'>,

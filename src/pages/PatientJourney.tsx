@@ -7,7 +7,7 @@ import {
   FileHeart,
   LockKeyhole,
 } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import PublicLayout from '../components/PublicLayout'
 import ClinicalNotice from '../components/ClinicalNotice'
 import CareProgress from '../components/CareProgress'
@@ -23,7 +23,11 @@ import { careLabel } from '../lib/team'
 import { StatusBadge } from '../components/PatientBadge'
 
 export default function PatientJourney() {
-  const [code, setCode] = useState('')
+  const [searchParams] = useSearchParams()
+  const [code, setCode] = useState(() => {
+    const requested = searchParams.get('codigo')?.trim().toUpperCase() ?? ''
+    return /^PAC-[0-9]{3}$/.test(requested) ? requested : ''
+  })
   const [pin, setPin] = useState('')
   const [journey, setJourney] = useState<Journey | null>(null)
   const [busy, setBusy] = useState(false)
@@ -206,7 +210,7 @@ export default function PatientJourney() {
           <section className="form-card">
             <h2>Acesse sua jornada</h2>
             <p className="subtle">
-              Informe o código fictício e o PIN de demonstração.
+              Informe o código da paciente e o PIN recebido da equipe de saúde.
             </p>
             <form className="login-form" onSubmit={(e) => void submit(e)}>
               <label htmlFor="patient-code">Código da paciente</label>
@@ -222,12 +226,12 @@ export default function PatientJourney() {
                 id="patient-pin"
                 type="password"
                 inputMode="numeric"
-                pattern="[0-9]{4}"
-                maxLength={4}
+                pattern="[0-9]{4}([0-9]{2})?"
+                maxLength={6}
                 value={pin}
                 onChange={(e) => setPin(e.target.value)}
                 required
-                placeholder="1234"
+                placeholder="Informe seu PIN"
               />
               {error && (
                 <p className="form-error" role="alert">

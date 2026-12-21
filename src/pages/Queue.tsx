@@ -14,6 +14,7 @@ import { emptyFilters, filterPatients } from '../lib/patient-filters'
 import { PriorityBadge, StatusBadge } from '../components/PatientBadge'
 import RefreshBar from '../components/RefreshBar'
 import CareProgress from '../components/CareProgress'
+import PatientAccess from '../components/PatientAccess'
 import {
   HistoryDialog,
   RegisterVisitDialog,
@@ -169,6 +170,7 @@ export default function Queue() {
                   Ver histórico
                 </button>
               </div>
+              <PatientAccess code={patient.codigo_paciente} />
             </article>
           ))}
         </div>
