@@ -9,6 +9,8 @@ import {
   PackageCheck,
   ShieldAlert,
   Stethoscope,
+  Hand,
+  TestTubeDiagonal,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import ClinicalNotice from '../components/ClinicalNotice'
@@ -52,9 +54,10 @@ export default function Guides() {
           </div>
           <p>
             O teste molecular ajuda a identificar a presença do HPV relacionado
-            ao câncer do colo do útero. A equipe da UBS orienta o rastreamento
-            e, em situações previstas pelo protocolo, pode oferecer a
-            autocoleta.
+            ao câncer do colo do útero. O rastreamento é oferecido dos 25 aos 64
+            anos para quem já iniciou a vida sexual. A equipe da UBS orienta o
+            rastreamento e, em situações previstas pelo protocolo, pode oferecer
+            a autocoleta.
           </p>
           <ol className="guide-steps">
             <li>
@@ -72,8 +75,28 @@ export default function Guides() {
               <div>
                 <strong>Receba o kit e a orientação</strong>
                 <p>
-                  Siga exatamente as instruções do material fornecido pelo
-                  profissional de saúde.
+                  Leia as instruções do kit entregue pela equipe. Lave as mãos e
+                  abra a embalagem, segurando o coletor pela haste.
+                </p>
+              </div>
+            </li>
+            <li>
+              <Hand />
+              <div>
+                <strong>Escolha um local reservado</strong>
+                <p>
+                  Fique em uma posição confortável e evite tocar na ponta de
+                  coleta.
+                </p>
+              </div>
+            </li>
+            <li>
+              <TestTubeDiagonal />
+              <div>
+                <strong>Faça a autocoleta</strong>
+                <p>
+                  Use o coletor na vagina conforme as instruções específicas do
+                  seu kit. Guarde a amostra no recipiente indicado pela equipe.
                 </p>
               </div>
             </li>
@@ -82,7 +105,7 @@ export default function Guides() {
               <div>
                 <strong>Entregue a amostra e acompanhe</strong>
                 <p>
-                  Devolva o kit conforme combinado e confirme com a UBS como
+                  Devolva a amostra conforme combinado e confirme com a UBS como
                   receber o resultado.
                 </p>
               </div>
@@ -94,7 +117,16 @@ export default function Guides() {
             target="_blank"
             rel="noreferrer"
           >
-            Fonte: INCA — detecção precoce
+            Fonte: INCA — rastreamento e autocoleta
+          </a>
+          <a
+            className="source-link"
+            href="https://www.ribeiraopreto.sp.gov.br/portal/pdf/saude632.pdf#page=40"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Orientações de autocoleta — Secretaria Municipal de Saúde de
+            Ribeirão Preto
           </a>
         </section>
         <section className="guide-card">
@@ -149,7 +181,9 @@ export default function Guides() {
             <li>Alterações repentinas na visão.</li>
             <li>Inchaço súbito importante.</li>
             <li>Sangramento vaginal ou febre.</li>
-            <li>Redução dos movimentos do bebê.</li>
+            <li>
+              Na gestação, perceber que o bebê está se movimentando menos.
+            </li>
           </ul>
           <a
             className="source-link"

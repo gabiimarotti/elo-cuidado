@@ -14,7 +14,7 @@
   --teal: #087e79;
   --teal-dark: #075e5b;
   --ink: #123d3c;
-  --muted: #647776;
+  --muted: #576d6b;
   --border: #dfe8e5;
 }
 body {
@@ -128,6 +128,7 @@ small {
 }
 .brand {
   display: flex;
+  min-height: 44px;
   align-items: center;
   gap: 0.72rem;
   flex-shrink: 0;
@@ -150,7 +151,7 @@ small {
   letter-spacing: -0.04em;
 }
 .brand small {
-  color: #6a807e;
+  color: #526c69;
   font-size: 0.69rem;
   font-weight: 500;
   margin-top: 1px;
@@ -197,7 +198,7 @@ small {
   text-transform: uppercase;
 }
 .eyebrow.muted {
-  color: #47857d;
+  color: #336e66;
 }
 .subtle {
   color: var(--muted);
@@ -230,7 +231,7 @@ small {
 .public-footer {
   padding: 22px 22px 28px;
   text-align: center;
-  color: #6a7877;
+  color: #576d6b;
   font-size: 0.76rem;
   line-height: 1.6;
   background: #fff;
@@ -402,7 +403,7 @@ small {
   border-color: #a5d1c9;
 }
 .access-card p {
-  color: #687c79;
+  color: #586f6b;
   font-size: 0.89rem;
   line-height: 1.55;
   margin-top: 7px;
@@ -430,7 +431,7 @@ small {
   position: absolute;
   top: 25px;
   right: 22px;
-  color: #70938f;
+  color: #536f68;
 }
 .back-link {
   display: inline-flex;
@@ -552,7 +553,7 @@ small {
   height: 100%;
   display: grid;
   place-items: center;
-  color: #62817f;
+  color: #526f69;
   background: transparent;
   border: 0;
 }
@@ -640,7 +641,7 @@ small {
 }
 .sidebar-unit small {
   font-size: 0.69rem;
-  color: #65827d;
+  color: #526f69;
   margin-top: 2px;
 }
 .sidebar nav {
@@ -753,7 +754,7 @@ small {
   padding: 20px;
   text-align: center;
   font-size: 0.75rem;
-  color: #77908a;
+  color: #536f68;
 }
 .page-heading {
   display: flex;
@@ -767,7 +768,7 @@ small {
 }
 .page-heading p:not(.eyebrow) {
   font-size: 0.94rem;
-  color: #68817c;
+  color: #526f69;
   line-height: 1.5;
   margin-top: 7px;
 }
@@ -799,7 +800,7 @@ small {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #66807c;
+  color: #526f69;
   font-size: 0.83rem;
 }
 .refresh-bar .secondary-button {
@@ -826,7 +827,7 @@ small {
 .metric-icon.orange,
 .care-2 {
   background: #fff0d7;
-  color: #ae771d;
+  color: #916218;
 }
 .metric-icon.green {
   background: #e6f5e8;
@@ -842,7 +843,7 @@ small {
 }
 .care-1 {
   background: #f7e6e1;
-  color: #ac6257;
+  color: #984d45;
 }
 .filters {
   padding: 15px 18px 18px;
@@ -878,6 +879,10 @@ small {
   min-width: 0;
 }
 .filters select,
+.modal-form select {
+  height: 44px;
+}
+.filters select,
 .filters input {
   min-height: 44px;
   padding: 8px 9px;
@@ -899,7 +904,7 @@ small {
   display: flex;
   align-items: center;
   gap: 5px;
-  color: #66817a;
+  color: #526f69;
   font-size: 0.74rem;
   white-space: nowrap;
 }
@@ -923,24 +928,24 @@ small {
 }
 .medium {
   background: #fff0d6;
-  color: #a06d16;
+  color: #916218;
 }
 .low {
   background: #e4f4e8;
-  color: #347d4a;
+  color: #2b7041;
 }
 .status {
   color: #52726c;
   background: #f1f5f3;
 }
 .status.complete {
-  color: #347d4a;
+  color: #2b7041;
   background: #e4f4e8;
 }
 .empty-state {
   padding: 34px 18px;
   text-align: center;
-  color: #6b807b;
+  color: #526f69;
   font-size: 0.91rem;
 }
 .queue-heading {
@@ -970,7 +975,7 @@ small {
   gap: 10px;
 }
 .patient-card-heading p {
-  color: #718983;
+  color: #536f68;
   font-size: 0.78rem;
   line-height: 1.4;
   margin-top: 4px;
@@ -1068,7 +1073,7 @@ small {
   gap: 8px;
   align-items: center;
   font-size: 0.85rem;
-  color: #66847a;
+  color: #526f65;
   margin-top: 9px;
 }
 .modal-form {
@@ -1078,7 +1083,7 @@ small {
   resize: vertical;
 }
 .field-hint {
-  color: #758c83;
+  color: #536e65;
   font-size: 0.77rem;
 }
 .modal-actions {
@@ -1110,7 +1115,7 @@ small {
 }
 .history-list small,
 .history-list p {
-  color: #78918a;
+  color: #536f68;
   font-size: 0.82rem;
   margin-top: 4px;
 }
@@ -1124,7 +1129,7 @@ small {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #437c6b;
+  color: #386e5d;
   font-size: 0.78rem;
   font-weight: 650;
   margin-bottom: 10px;
@@ -1200,13 +1205,13 @@ small {
 }
 .guide-heading p {
   font-size: 0.82rem;
-  color: #748c81;
+  color: #536e63;
   margin-top: 4px;
 }
 .guide-card > p,
 .guide-card li p {
   font-size: 0.9rem;
-  color: #5c786c;
+  color: #536f63;
   line-height: 1.6;
 }
 .guide-steps {
@@ -1262,7 +1267,7 @@ small {
 }
 .guide-milestones p {
   font-size: 0.83rem;
-  color: #6c8a7e;
+  color: #536f65;
   line-height: 1.4;
   margin-top: 6px;
 }
@@ -1413,7 +1418,7 @@ small {
     gap: 4px;
     font-size: 0.71rem;
     font-weight: 650;
-    color: #718b83;
+    color: #536f68;
   }
   .bottom-nav a.active {
     color: #087a70;
@@ -1812,7 +1817,7 @@ small {
   width: 26px;
   height: 26px;
   background: #e1e9e6;
-  color: #718883;
+  color: #536f68;
   border: 2px solid white;
   border-radius: 50%;
   font-size: 0.74rem;
@@ -1837,11 +1842,11 @@ small {
 }
 .step-unknown .step-marker {
   background: white;
-  color: #718883;
+  color: #536f68;
   border: 1px dashed #9ab4aa;
 }
 .step-caption {
-  color: #6d857d;
+  color: #536e64;
   font-size: 0.78rem;
   font-weight: 600;
   line-height: 1.2;
@@ -1887,7 +1892,7 @@ small {
 }
 .summary-heading > span {
   font-size: 0.79rem;
-  color: #6c847e;
+  color: #526f69;
   white-space: nowrap;
 }
 .priority-grid {
@@ -1914,7 +1919,7 @@ small {
 }
 .priority-orange {
   --priority-color: #e0b465;
-  color: #a06d16;
+  color: #916218;
 }
 .priority-green {
   --priority-color: #087e79;
@@ -2014,7 +2019,7 @@ small {
   display: block;
   text-align: right;
   font-size: 0.8rem;
-  color: #6c847e;
+  color: #526f69;
 }
 .dashboard-records {
   margin-top: 20px;
@@ -2041,7 +2046,7 @@ small {
 }
 .dashboard-patient-head p {
   font-size: 0.78rem;
-  color: #718983;
+  color: #536f68;
   margin-top: 3px;
 }
 .dashboard-patient-window {
@@ -2065,7 +2070,7 @@ small {
   background: #f1f7f3;
   border-radius: 12px;
   padding: 14px;
-  color: #2c8c76;
+  color: #23715f;
   margin-top: 8px;
 }
 .journey-next svg {
@@ -2087,7 +2092,7 @@ small {
   gap: 8px;
   align-items: center;
   margin-top: 13px;
-  color: #638176;
+  color: #526f65;
   font-size: 0.82rem;
 }
 .patient-guide-card {
@@ -2108,7 +2113,7 @@ small {
   font-size: 1.24rem;
 }
 .patient-guide-info p {
-  color: #667e76;
+  color: #536f64;
   font-size: 0.9rem;
   line-height: 1.55;
   margin-top: 6px;
@@ -2331,7 +2336,7 @@ small {
   margin-top: 6px;
 }
 .cache-time {
-  color: #6b807b;
+  color: #526f69;
   font-size: 0.72rem;
   line-height: 1.4;
 }

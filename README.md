@@ -31,7 +31,7 @@ npm run build
 npm run preview
 ```
 
-Os testes E2E utilizam o build de produção no localhost e verificam as entradas, autenticação, filtros, jornada, chamadas de visita/lembrete e carregamento offline dos guias. Os fluxos de equipe usam `.env.local` e `.env.demo.local`. Os testes também verificam a fila persistente, o registro de visitas offline, a recuperação após falha de envio e o acesso offline à jornada por PIN.
+Os testes E2E utilizam uma prévia do build de produção na porta 4174 (a prévia manual usa 4173) e verificam as entradas, autenticação, filtros, jornada, chamadas de visita/lembrete e carregamento offline dos guias. Os fluxos de equipe usam `.env.local` e `.env.demo.local`. Os testes também verificam a fila persistente, o registro de visitas offline, a recuperação após falha de envio e o acesso offline à jornada por PIN.
 
 ## Testar o modo offline
 
@@ -44,6 +44,24 @@ O service worker é gerado no build de produção. Para testar localmente, execu
 - Ao sair da conta, os registros locais pendentes são preservados e ficam disponíveis para sincronização pela mesma conta.
 - Os guias educativos ficam disponíveis após o primeiro acesso online. A jornada da paciente previamente consultada é armazenada criptografada e pode ser aberta offline com o PIN demonstrativo.
 - A visão consolidada da gestora requer conexão.
+
+## Publicação na HostGator
+
+Depois de confirmar o domínio e ativar o SSL no cPanel, gere o build estático:
+
+```sh
+npm run build
+mkdir -p release
+(cd dist && zip -FS -r ../release/elo-cuidado-hostgator.zip .)
+```
+
+O conteúdo de `dist/` inclui o `.htaccess` preparado para direcionar HTTP para HTTPS, servir os arquivos estáticos e abrir rotas internas da SPA. O arquivo ZIP contém o conteúdo diretamente na raiz.
+
+No cPanel, confirme a pasta raiz do domínio e preserve os arquivos existentes antes de atualizar o site. Envie o ZIP pelo Gerenciador de Arquivos, extraia o conteúdo nessa pasta e confira a presença de `.htaccess` (arquivos ocultos habilitados). Para o domínio principal, normalmente a pasta é `public_html`. O pacote contém apenas o frontend compilado, as imagens e a configuração Apache.
+
+Após publicar, confira o redirecionamento HTTPS, abertura direta de `/guias`, `/paciente`, `/equipe`, `/ubs` e `/acs`, autenticação e instalação PWA no celular. Teste a recarga em modo avião e a sincronização após reconectar.
+
+[Gerenciador de arquivos do cPanel](https://suporte.hostgator.com.br/hc/pt-br/articles/30808065412371-Quais-as-funcionalidades-do-Gerenciador-de-Arquivos-do-cPanel) · [Configuração HTTPS](https://suporte.hostgator.com.br/hc/pt-br/articles/30814098005011-Como-ajustar-a-url-do-site-de-http-para-https)
 
 ## Supabase
 
@@ -66,6 +84,17 @@ O cadastro público de usuários fica desativado. As contas de demonstração s�
 ```sh
 npm run test:backend
 ```
+
+## Fontes clínicas
+
+O conteúdo educativo do MVP referencia as seguintes fontes oficiais:
+
+- [INCA — detecção precoce do câncer do colo do útero](https://www.gov.br/inca/pt-br/assuntos/gestor-e-profissional-de-saude/controle-do-cancer-do-colo-do-utero/acoes/deteccao-precoce) e [manual de implantação do DNA-HPV](https://ninho.inca.gov.br/jspui/bitstream/123456789/17510/3/Manual%20DNA%20HPV.pdf).
+- [Secretaria Municipal de Saúde de Ribeirão Preto — guia de autocoleta](https://www.ribeiraopreto.sp.gov.br/portal/pdf/saude632.pdf#page=40).
+- [Ministério da Saúde — Portaria GM/MS nº 5.350/2024, art. 7º e 7ºB](https://bvsms.saude.gov.br/bvs/saudelegis/gm/2024/prt5350_13_09_2024.html).
+- [Ministério da Saúde — Caderneta Brasileira da Gestante, seções 2.6 e 6.2](https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/saude-da-mulher/publicacoes/caderneta-brasileira-da-gestante.pdf).
+
+## Integração Codex
 
 O arquivo de configuração do Codex em `.codex/config.toml` contém a integração MCP restrita ao projeto de demonstração e somente leitura, com autenticação via `codex mcp login supabase`.
 
