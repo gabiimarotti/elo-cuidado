@@ -27,10 +27,19 @@ test('a gestora vê as 15 pacientes e filtra por microárea', async ({
     credentials!.DEMO_GESTORA_PASSWORD,
   )
   await expect(page).toHaveURL(/\/ubs$/)
-  await expect(
-    page.getByRole('heading', { name: 'Dashboard de prioridades' }),
-  ).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Painel UBS' })).toBeVisible()
   await expect(page.getByText('15 registros', { exact: true })).toBeVisible()
+  await expect(
+    page.getByRole('progressbar', { name: 'DNA-HPV em dia' }),
+  ).toHaveAttribute('aria-valuetext', '2 de 6 pacientes em dia')
+  const prenatal = page.getByRole('article').filter({ hasText: 'PAC-005' })
+  await expect(prenatal.getByText('4 de 7 consultas registradas')).toBeVisible()
+  await expect(
+    prenatal.getByRole('listitem', { name: 'Consulta 4: registrada' }),
+  ).toBeVisible()
+  await expect(
+    prenatal.getByRole('listitem', { name: 'Consulta 5: etapa atual' }),
+  ).toBeVisible()
   await page.getByLabel('Microárea').selectOption('MICRO-01')
   await expect(page.getByText('8 registros', { exact: true })).toBeVisible()
   await expect(page.getByText('PAC-009', { exact: true })).toHaveCount(0)
@@ -49,6 +58,20 @@ test('ACS consulta somente sua microárea e registra contato pelo formulário', 
   ).toBeVisible()
   await expect(page.getByText('8 registros', { exact: true })).toBeVisible()
   await expect(page.getByText('PAC-009', { exact: true })).toHaveCount(0)
+  await page
+    .getByRole('group', { name: 'Filtrar linha de cuidado' })
+    .getByRole('button', { name: 'Pré-natal' })
+    .click()
+  await expect(page.getByText('3 registros', { exact: true })).toBeVisible()
+  const prenatal = page.getByRole('article').filter({ hasText: 'PAC-005' })
+  await expect(prenatal.getByText('4 de 7 consultas registradas')).toBeVisible()
+  await expect(
+    prenatal.getByRole('listitem', { name: 'Consulta 5: etapa atual' }),
+  ).toBeVisible()
+  await page
+    .getByRole('group', { name: 'Filtrar linha de cuidado' })
+    .getByRole('button', { name: 'Todos' })
+    .click()
   await page.reload()
   await expect(page.getByText('8 registros', { exact: true })).toBeVisible()
   const card = page.getByRole('article').filter({ hasText: 'PAC-001' })
@@ -73,7 +96,7 @@ test('ACS consulta somente sua microárea e registra contato pelo formulário', 
   })
   await dialog.getByRole('button', { name: 'Salvar registro' }).click()
   await expect(
-    page.getByText('Visita registrada', { exact: true }),
+    page.getByRole('status').filter({ hasText: 'Visita registrada' }),
   ).toBeVisible()
   expect(visitMocked).toBe(1)
   await card.getByRole('button', { name: 'Ver histórico' }).click()

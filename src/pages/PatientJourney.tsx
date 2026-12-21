@@ -3,16 +3,18 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
-  CalendarCheck,
+  Microscope,
   HeartPulse,
   LockKeyhole,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import PublicLayout from '../components/PublicLayout'
 import ClinicalNotice from '../components/ClinicalNotice'
+import CareProgress from '../components/CareProgress'
 import { supabase } from '../lib/supabase'
 import { useOnline } from '../lib/use-online'
-import { careLabel, statusLabel } from '../lib/team'
+import { careLabel } from '../lib/team'
+import { StatusBadge } from '../components/PatientBadge'
 
 type Journey = {
   codigo_paciente: string
@@ -62,55 +64,69 @@ export default function PatientJourney() {
   return (
     <PublicLayout>
       <div className="patient-page">
-        <Link to="/" className="back-link">
-          <ArrowLeft size={18} />
-          Voltar ao início
-        </Link>
+        {!journey && (
+          <Link to="/" className="back-link">
+            <ArrowLeft size={18} />
+            Voltar ao início
+          </Link>
+        )}
         <div className="page-heading">
           <div>
-            <p className="eyebrow muted">ÁREA DA PACIENTE</p>
-            <h1>Minha jornada de cuidado</h1>
-            <p>Acompanhe suas etapas e consulte orientações de saúde.</p>
+            <h1>Área da paciente</h1>
+            <p>
+              {journey
+                ? journey.codigo_paciente
+                : 'Acompanhe sua jornada de cuidado.'}
+            </p>
           </div>
           <span className="access-icon rose">
             <HeartPulse size={30} />
           </span>
         </div>
         {journey ? (
-          <section className="form-card journey-card">
-            <div className="journey-top">
-              <span className="eyebrow muted">{journey.codigo_paciente}</span>
-              <button className="text-button" onClick={() => setJourney(null)}>
-                Sair da jornada
-              </button>
-            </div>
-            <h2>{careLabel(journey.linha_cuidado)}</h2>
-            <p className="subtle">{statusLabel(journey.status_busca_ativa)}</p>
-            <ol className="journey-timeline">
-              <li>
-                <span>
-                  <CalendarCheck size={22} />
-                </span>
+          <>
+            <section className="form-card journey-card">
+              <div className="journey-top">
+                <h2>{careLabel(journey.linha_cuidado)}</h2>
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() => setJourney(null)}
+                >
+                  Sair da jornada
+                </button>
+              </div>
+              <CareProgress patient={journey} />
+              <div className="journey-next">
+                <ArrowRight size={20} />
                 <div>
-                  <strong>Etapa atual</strong>
-                  <p>{journey.etapa_atual}</p>
-                </div>
-              </li>
-              <li>
-                <span>
-                  <ArrowRight size={22} />
-                </span>
-                <div>
-                  <strong>Próximo acompanhamento</strong>
+                  <strong>Acompanhamento</strong>
                   <p>{journey.indicador_janela}</p>
                 </div>
-              </li>
-            </ol>
-            <Link className="secondary-button" to="/guias">
-              <BookOpen size={18} />
-              Ver guias educativos
-            </Link>
-          </section>
+              </div>
+              <div className="journey-status">
+                <StatusBadge status={journey.status_busca_ativa} />
+              </div>
+            </section>
+            <section className="patient-guide-card">
+              <div className="patient-guide-info">
+                <div>
+                  <h2>Guia de autocoleta DNA-HPV</h2>
+                  <p>
+                    Orientações passo a passo para conversar com a equipe de
+                    saúde.
+                  </p>
+                </div>
+                <span className="access-icon">
+                  <Microscope size={28} />
+                </span>
+              </div>
+              <Link className="guide-button" to="/guias">
+                <BookOpen size={18} />
+                Acessar guias
+              </Link>
+            </section>
+          </>
         ) : (
           <section className="form-card">
             <h2>Acesse sua jornada</h2>
@@ -166,10 +182,12 @@ export default function PatientJourney() {
           </section>
         )}
         <ClinicalNotice />
-        <Link to="/guias" className="text-button">
-          <BookOpen size={18} />
-          Acessar guias de saúde sem login
-        </Link>
+        {!journey && (
+          <Link to="/guias" className="text-button">
+            <BookOpen size={18} />
+            Acessar guias de saúde sem login
+          </Link>
+        )}
       </div>
     </PublicLayout>
   )

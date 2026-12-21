@@ -3,19 +3,17 @@ import {
   CalendarClock,
   ClipboardCheck,
   MessageCircle,
-  MapPin,
-  UserRound,
   AlertCircle,
-  ListChecks,
 } from 'lucide-react'
 import { useAuth } from '../lib/auth-context'
 import { useOnline } from '../lib/use-online'
 import { usePatients } from '../lib/use-patients'
-import { areaLabel, careLabel, type Patient } from '../lib/team'
+import { areaLabel, careLabel, careLines, type Patient } from '../lib/team'
 import PatientFilters from '../components/PatientFilters'
 import { emptyFilters, filterPatients } from '../lib/patient-filters'
 import { PriorityBadge, StatusBadge } from '../components/PatientBadge'
 import RefreshBar from '../components/RefreshBar'
+import CareProgress from '../components/CareProgress'
 import {
   HistoryDialog,
   RegisterVisitDialog,
@@ -48,16 +46,13 @@ export default function Queue() {
   }
   return (
     <>
-      <div className="page-heading">
+      <div className="page-heading simplified-heading">
         <div>
-          <p className="eyebrow muted">ACS EM CAMPO</p>
           <h1>Fila de busca ativa</h1>
-          <p>Organize as visitas e os contatos da sua microárea.</p>
+          <p>
+            {profile?.ubs_nome} · {areaLabel(profile?.microarea_id ?? '')}
+          </p>
         </div>
-        <span className="territory-tag">
-          <MapPin size={18} />
-          {areaLabel(profile?.microarea_id ?? '')}
-        </span>
       </div>
       <RefreshBar refresh={refresh} refreshing={refreshing} />
       {notice && (
@@ -77,6 +72,23 @@ export default function Queue() {
           registros já carregados.
         </p>
       )}
+      <div
+        className="care-chips"
+        role="group"
+        aria-label="Filtrar linha de cuidado"
+      >
+        {['', ...careLines].map((line) => (
+          <button
+            key={line || 'all'}
+            type="button"
+            aria-pressed={filters.line === line}
+            className={filters.line === line ? 'active' : ''}
+            onClick={() => setFilters({ ...filters, line })}
+          >
+            {line ? careLabel(line) : 'Todos'}
+          </button>
+        ))}
+      </div>
       <PatientFilters
         filters={filters}
         onChange={setFilters}
@@ -86,12 +98,9 @@ export default function Queue() {
       />
       <div className="section-heading queue-heading">
         <div>
-          <h2>Pacientes acompanhadas</h2>
-          <p>{loading ? 'Carregando…' : `${visible.length} registros`}</p>
+          <h2>Prioridades</h2>
         </div>
-        <span className="sort-label">
-          <ListChecks size={16} /> Prioridade primeiro
-        </span>
+        <p>{loading ? 'Carregando…' : `${visible.length} registros`}</p>
       </div>
       {loading ? (
         <div className="empty-state">Carregando a busca ativa…</div>
@@ -107,9 +116,6 @@ export default function Queue() {
               key={patient.id}
             >
               <div className="patient-card-heading">
-                <span className="patient-avatar">
-                  <UserRound size={24} />
-                </span>
                 <div>
                   <h3>{patient.codigo_paciente}</h3>
                   <p>
@@ -125,11 +131,8 @@ export default function Queue() {
                 </span>
                 <StatusBadge status={patient.status_busca_ativa} />
               </div>
-              <div className="alert-reason">
-                <span>Janela de cuidado</span>
-                <strong>{patient.indicador_janela}</strong>
-                <p>{patient.etapa_atual}</p>
-              </div>
+              <p className="patient-window">{patient.indicador_janela}</p>
+              <CareProgress patient={patient} compact />
               <button
                 className="primary-button"
                 type="button"

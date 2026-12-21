@@ -27,11 +27,40 @@ test('a paciente acessa sua jornada fictícia no Supabase', async ({ page }) => 
     .getByRole('button', { name: 'Preencher dados de demonstração' })
     .click()
   await page.getByRole('button', { name: 'Ver minha jornada' }).click()
-  await expect(page.getByRole('heading', { name: 'DNA-HPV' })).toBeVisible({
+  await expect(
+    page.getByRole('heading', { name: 'DNA-HPV', exact: true }),
+  ).toBeVisible({
     timeout: 15_000,
   })
   await expect(page.getByText('PAC-001', { exact: true })).toBeVisible()
+  await expect(
+    page.getByRole('listitem', { name: 'Agendar: etapa atual' }),
+  ).toBeVisible()
   await expect(page.getByText(/não realizam diagnóstico/)).toBeVisible()
+})
+
+test('a gestante visualiza quatro das sete consultas registradas', async ({
+  page,
+}) => {
+  test.skip(
+    !existsSync('.env.local'),
+    'A configuração local do Supabase ainda não foi criada.',
+  )
+  await page.goto('/paciente')
+  await page.getByLabel('Código da paciente').fill('PAC-005')
+  await page.getByLabel('PIN', { exact: true }).fill('1005')
+  await page.getByRole('button', { name: 'Ver minha jornada' }).click()
+  await expect(page.getByRole('heading', { name: 'Pré-natal' })).toBeVisible()
+  await expect(page.getByText('4 de 7 consultas registradas')).toBeVisible()
+  await expect(
+    page.getByRole('listitem', { name: 'Consulta 4: registrada' }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('listitem', { name: 'Consulta 5: etapa atual' }),
+  ).toBeVisible()
+  await expect(
+    page.getByText('Próxima consulta prevista em 5 dias'),
+  ).toBeVisible()
 })
 
 test('o app shell permanece acessível offline', async ({ page, context }) => {
