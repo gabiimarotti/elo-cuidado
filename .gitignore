@@ -1,0 +1,15 @@
+.DS_Store
+node_modules/
+dist/
+dist-ssr/
+.env
+.env.*
+!.env.example
+.vite/
+coverage/
+playwright-report/
+test-results/
+supabase/.temp/
+supabase/.branches/
+*.local
+*.log
