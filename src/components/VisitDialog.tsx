@@ -6,15 +6,21 @@ import {
   type ReactNode,
 } from 'react'
 import { CalendarClock, ClipboardCheck, MessageCircle, X } from 'lucide-react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useAuth } from '../lib/auth-context'
+import { useSync } from '../lib/sync-context'
+import {
+  offlineDb,
+  queueReminder,
+  queueVisit,
+  readCachedHistory,
+  type VisitPayload,
+} from '../lib/offline-db'
 import {
   careLabel,
-  fetchVisits,
-  registerReminder,
-  registerVisit,
   statusLabel,
   visitStatuses,
   type Patient,
-  type Visit,
 } from '../lib/team'
 
 export function Modal({
@@ -70,18 +76,15 @@ export function RegisterVisitDialog({
 }: {
   patient: Patient
   close: () => void
-  onSaved: () => void
+  onSaved: (pending: boolean) => void
 }) {
+  const { profile } = useAuth()
+  const { sync } = useSync()
   const [status, setStatus] = useState<string>('Contato realizado')
   const [observation, setObservation] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const attempt = useRef<{
-    eventId: string
-    createdAt: string
-    status: string
-    observation: string
-  } | null>(null)
+  const attempt = useRef<VisitPayload | null>(null)
   async function submit(event: FormEvent) {
     event.preventDefault()
     setBusy(true)
@@ -91,10 +94,15 @@ export function RegisterVisitDialog({
       createdAt: new Date().toISOString(),
       status,
       observation,
+      code: patient.codigo_paciente,
+      originOffline: !navigator.onLine,
     }
     try {
-      await registerVisit({ ...attempt.current, code: patient.codigo_paciente })
-      onSaved()
+      if (!profile) throw new Error('Perfil indisponível.')
+      await queueVisit(profile, attempt.current)
+      if (navigator.onLine) await sync()
+      const stored = await offlineDb.sync_queue.get(attempt.current.eventId)
+      onSaved(stored?.sincronizado === 0)
     } catch (err) {
       setError(
         err instanceof Error
@@ -168,21 +176,23 @@ export function HistoryDialog({
   patient: Patient
   close: () => void
 }) {
-  const [history, setHistory] = useState<Visit[] | null>(null)
-  const [error, setError] = useState('')
-  useEffect(() => {
-    let cancelled = false
-    fetchVisits(patient.codigo_paciente)
-      .then((data) => {
-        if (!cancelled) setHistory(data)
-      })
-      .catch((err: Error) => {
-        if (!cancelled) setError(err.message)
-      })
-    return () => {
-      cancelled = true
+  const { profile } = useAuth()
+  const result = useLiveQuery(async () => {
+    if (!profile) return { history: [], error: 'Perfil indisponível.' }
+    try {
+      return {
+        history: await readCachedHistory(profile, patient.codigo_paciente),
+        error: '',
+      }
+    } catch {
+      return {
+        history: [],
+        error: 'Não foi possível consultar o histórico local.',
+      }
     }
-  }, [patient.codigo_paciente])
+  }, [profile?.id, profile?.microarea_id, patient.codigo_paciente])
+  const history = result?.history
+  const error = result?.error
   return (
     <Modal title="Histórico de visitas" close={close}>
       <p className="modal-context">
@@ -193,7 +203,7 @@ export function HistoryDialog({
         <p role="alert" className="form-error">
           {error}
         </p>
-      ) : history === null ? (
+      ) : !history ? (
         <p className="empty-state">Carregando histórico…</p>
       ) : history.length === 0 ? (
         <p className="empty-state">
@@ -215,6 +225,11 @@ export function HistoryDialog({
                   {visit.origem_offline ? ' · Offline' : ''}
                 </small>
                 {visit.observacao_curta && <p>{visit.observacao_curta}</p>}
+                {visit.pending && (
+                  <span className="pending-badge">
+                    Aguardando sincronização
+                  </span>
+                )}
               </div>
             </li>
           ))}
@@ -240,8 +255,10 @@ export function ReminderDialog({
 }: {
   patient: Patient
   close: () => void
-  onSaved: () => void
+  onSaved: (pending: boolean) => void
 }) {
+  const { profile } = useAuth()
+  const { sync } = useSync()
   const [kind, setKind] = useState(patient.linha_cuidado)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -253,13 +270,15 @@ export function ReminderDialog({
     setError('')
     attempt.current ??= crypto.randomUUID()
     try {
-      await registerReminder(
-        attempt.current,
-        patient.codigo_paciente,
-        kind,
-        message,
+      if (!profile) throw new Error('Perfil indisponível.')
+      await queueReminder(
+        profile,
+        { id: attempt.current, code: patient.codigo_paciente, kind, message },
+        new Date().toISOString(),
       )
-      onSaved()
+      if (navigator.onLine) await sync()
+      const stored = await offlineDb.sync_queue.get(attempt.current)
+      onSaved(stored?.sincronizado === 0)
     } catch (err) {
       setError(
         err instanceof Error ? err.message : 'Falha ao salvar o lembrete.',

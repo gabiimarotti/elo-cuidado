@@ -1,5 +1,6 @@
 import { Wifi, WifiOff, RefreshCw } from 'lucide-react'
 import { useOnline } from '../lib/use-online'
+import { useSync } from '../lib/sync-context'
 
 export default function ConnectionStatus({
   syncing = false,
@@ -7,18 +8,22 @@ export default function ConnectionStatus({
   syncing?: boolean
 }) {
   const online = useOnline()
-  const Icon = syncing ? RefreshCw : online ? Wifi : WifiOff
+  const syncState = useSync()
+  const activeSync = syncing || syncState.syncing
+  const available = online && !syncState.error
+  const Icon = activeSync ? RefreshCw : available ? Wifi : WifiOff
   return (
     <span
-      className={`connection ${online ? 'is-online' : 'is-offline'}`}
+      className={`connection ${available ? 'is-online' : 'is-offline'}`}
       role="status"
     >
       <Icon
         size={15}
         aria-hidden="true"
-        className={syncing ? 'animate-spin' : ''}
+        className={activeSync ? 'animate-spin' : ''}
       />
-      {syncing ? 'Sincronizando' : online ? 'Online' : 'Offline'}
+      {activeSync ? 'Sincronizando' : available ? 'Online' : 'Offline'}
+      {syncState.pending > 0 && <span>· {syncState.pending}</span>}
     </span>
   )
 }

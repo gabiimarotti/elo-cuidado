@@ -31,7 +31,19 @@ npm run build
 npm run preview
 ```
 
-Os testes E2E utilizam o build de produção no localhost e verificam as entradas, autenticação, filtros, jornada, chamadas de visita/lembrete e carregamento offline dos guias. Os fluxos de equipe usam `.env.local` e `.env.demo.local`. O cache persistente da fila e o envio de ações offline serão implementados na etapa de sincronização.
+Os testes E2E utilizam o build de produção no localhost e verificam as entradas, autenticação, filtros, jornada, chamadas de visita/lembrete e carregamento offline dos guias. Os fluxos de equipe usam `.env.local` e `.env.demo.local`. Os testes também verificam a fila persistente, o registro de visitas offline, a recuperação após falha de envio e o acesso offline à jornada por PIN.
+
+## Testar o modo offline
+
+O service worker é gerado no build de produção. Para testar localmente, execute `npm run build` e `npm run preview -- --host 127.0.0.1` e abra `http://127.0.0.1:4173`.
+
+- Entre online como ACS e aguarde o carregamento da sua microárea.
+- Desconecte a rede ou use a opção Offline do navegador. A fila e o histórico já baixados continuam acessíveis após recarregar a página.
+- Registre uma visita ou lembrete. O aplicativo salva a ação no IndexedDB e mostra a quantidade pendente.
+- Reconecte a rede. Os registros são enviados automaticamente com o mesmo UUID, inclusive em novas tentativas.
+- Ao sair da conta, os registros locais pendentes são preservados e ficam disponíveis para sincronização pela mesma conta.
+- Os guias educativos ficam disponíveis após o primeiro acesso online. A jornada da paciente previamente consultada é armazenada criptografada e pode ser aberta offline com o PIN demonstrativo.
+- A visão consolidada da gestora requer conexão.
 
 ## Supabase
 

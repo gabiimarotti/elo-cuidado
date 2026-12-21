@@ -25,9 +25,8 @@ const rank: Record<string, number> = { Alta: 0, Media: 1, 'Em dia': 2 }
 export default function Queue() {
   const { profile } = useAuth()
   const online = useOnline()
-  const { patients, error, loading, refreshing, refresh } = usePatients(
-    profile!.id,
-  )
+  const { patients, error, loading, refreshing, refresh, savedAt } =
+    usePatients(profile!)
   const [filters, setFilters] = useState(emptyFilters)
   const [modal, setModal] = useState<{
     kind: 'visit' | 'history' | 'reminder'
@@ -42,7 +41,6 @@ export default function Queue() {
   function saved(message: string) {
     setModal(null)
     setNotice(message)
-    void refresh()
   }
   return (
     <>
@@ -54,7 +52,13 @@ export default function Queue() {
           </p>
         </div>
       </div>
-      <RefreshBar refresh={refresh} refreshing={refreshing} />
+      <RefreshBar
+        refresh={refresh}
+        refreshing={refreshing}
+        loading={loading}
+        dataError={error}
+        savedAt={savedAt}
+      />
       {notice && (
         <div className="success-banner" role="status">
           <ClipboardCheck size={21} />
@@ -68,8 +72,8 @@ export default function Queue() {
       )}
       {!online && (
         <p className="offline-banner">
-          <AlertCircle size={19} /> Conexão indisponível. A tela preserva os
-          registros já carregados.
+          <AlertCircle size={19} /> Modo offline. Você pode registrar visitas e
+          lembretes; eles serão sincronizados quando a conexão retornar.
         </p>
       )}
       <div
@@ -136,7 +140,6 @@ export default function Queue() {
               <button
                 className="primary-button"
                 type="button"
-                disabled={!online}
                 onClick={() => {
                   setNotice('')
                   setModal({ kind: 'visit', patient })
@@ -149,7 +152,6 @@ export default function Queue() {
                 <button
                   className="secondary-button"
                   type="button"
-                  disabled={!online}
                   onClick={() => {
                     setNotice('')
                     setModal({ kind: 'reminder', patient })
@@ -175,7 +177,9 @@ export default function Queue() {
         <RegisterVisitDialog
           patient={modal.patient}
           close={() => setModal(null)}
-          onSaved={() => saved('Visita registrada')}
+          onSaved={(pending) =>
+            saved(pending ? 'Visita salva no dispositivo' : 'Visita registrada')
+          }
         />
       )}
       {modal?.kind === 'history' && (
@@ -185,7 +189,11 @@ export default function Queue() {
         <ReminderDialog
           patient={modal.patient}
           close={() => setModal(null)}
-          onSaved={() => saved('Lembrete registrado')}
+          onSaved={(pending) =>
+            saved(
+              pending ? 'Lembrete salvo no dispositivo' : 'Lembrete registrado',
+            )
+          }
         />
       )}
     </>
