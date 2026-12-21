@@ -284,3 +284,72 @@ test('a paciente consulta a última jornada offline com PIN válido', async ({
   await page.getByRole('button', { name: 'Ver minha jornada' }).click()
   await expect(page.getByRole('alert')).toContainText('Código ou PIN')
 })
+
+test('duas abas sincronizam a mesma fila local sem repetir o envio', async ({
+  page,
+  context,
+}) => {
+  test.skip(!credentials, 'Credenciais locais de demonstração necessárias')
+  await context.addInitScript(() => {
+    const original = window.fetch.bind(window)
+    window.fetch = async (input, init) => {
+      const url = input instanceof Request ? input.url : String(input)
+      if (!url.endsWith('/rest/v1/rpc/registrar_visita'))
+        return original(input, init)
+      const body = JSON.parse(
+        typeof init?.body === 'string'
+          ? init.body
+          : input instanceof Request
+            ? await input.clone().text()
+            : '{}',
+      )
+      const sent = JSON.parse(localStorage.getItem('multi-tab-visits') || '[]')
+      sent.push(body.p_event_id)
+      localStorage.setItem('multi-tab-visits', JSON.stringify(sent))
+      await new Promise((resolve) => setTimeout(resolve, 500))
+      return new Response(
+        JSON.stringify({
+          event_id: body.p_event_id,
+          status_busca_ativa: body.p_novo_status,
+          synced_at: new Date().toISOString(),
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      )
+    }
+  })
+  await page.goto('/equipe')
+  await page.getByLabel('E-mail').fill('acs1@elo-demo.local')
+  await page
+    .getByLabel('Senha', { exact: true })
+    .fill(credentials!.DEMO_ACS1_PASSWORD)
+  await page.getByRole('button', { name: 'Entrar' }).click()
+  await expect(page.getByText('8 registros', { exact: true })).toBeVisible()
+  const second = await context.newPage()
+  await second.goto('/acs')
+  await expect(second.getByText('8 registros', { exact: true })).toBeVisible()
+  await context.setOffline(true)
+  const patient = page.getByRole('article').filter({ hasText: 'PAC-002' })
+  await patient
+    .getByRole('button', { name: 'Registrar visita/contato' })
+    .click()
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Salvar registro' })
+    .click()
+  for (const tab of [page, second]) {
+    await expect(
+      tab.getByText('1 registro aguardando sincronização', { exact: true }),
+    ).toBeVisible()
+  }
+  await context.setOffline(false)
+  for (const tab of [page, second]) {
+    await expect(tab.getByText('Sincronizado', { exact: true })).toBeVisible({
+      timeout: 20_000,
+    })
+  }
+  const sent = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('multi-tab-visits') || '[]'),
+  )
+  expect(sent).toHaveLength(1)
+  expect(sent[0]).toMatch(/^[0-9a-f-]{36}$/)
+})

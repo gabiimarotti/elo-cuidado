@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 
 export default function Brand() {
   return (
-    <Link className="brand" to="/" aria-label="Elo Cuidado, início">
+    <Link className="brand" to="/">
       <span className="brand-mark">
         <HeartPulse size={24} aria-hidden="true" />
       </span>
