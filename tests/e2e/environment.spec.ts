@@ -1,21 +1,37 @@
 import { expect, test } from '@playwright/test'
 import { existsSync } from 'node:fs'
 
-test('abre a tela inicial de verificação', async ({ page }) => {
+test('abre a seleção inicial de perfis', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Elo Cuidado' })).toBeVisible()
-  await expect(page.getByText('Ambiente de desenvolvimento')).toBeVisible()
+  await expect(
+    page.getByRole('link', { name: 'Sou da equipe UBS / ACS' }),
+  ).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Sou paciente' })).toBeVisible()
+  await expect(
+    page.getByRole('link', { name: 'Guias de saúde da mulher' }),
+  ).toBeVisible()
 })
 
-test('a aplicação conecta ao Supabase hospedado', async ({ page }) => {
+test('a paciente acessa sua jornada fictícia no Supabase', async ({ page }) => {
   test.skip(
     !existsSync('.env.local'),
     'A configuração local do Supabase ainda não foi criada.',
   )
-  await page.goto('/')
-  await expect(page.getByText('Supabase: conectado')).toBeVisible({
+  await page.goto('/paciente')
+  await page.getByLabel('Código da paciente').fill('PAC-001')
+  await page.getByLabel('PIN', { exact: true }).fill('9999')
+  await page.getByRole('button', { name: 'Ver minha jornada' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Código ou PIN inválido.')
+  await page
+    .getByRole('button', { name: 'Preencher dados de demonstração' })
+    .click()
+  await page.getByRole('button', { name: 'Ver minha jornada' }).click()
+  await expect(page.getByRole('heading', { name: 'DNA-HPV' })).toBeVisible({
     timeout: 15_000,
   })
+  await expect(page.getByText('PAC-001', { exact: true })).toBeVisible()
+  await expect(page.getByText(/não realizam diagnóstico/)).toBeVisible()
 })
 
 test('o app shell permanece acessível offline', async ({ page, context }) => {
@@ -36,4 +52,12 @@ test('o app shell permanece acessível offline', async ({ page, context }) => {
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Elo Cuidado' })).toBeVisible()
   await expect(page.getByText('Offline', { exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'Guias de saúde da mulher' }).click()
+  await expect(
+    page.getByRole('heading', { name: 'Guias de saúde da mulher' }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'Sinais de alerta' }),
+  ).toBeVisible()
+  await expect(page.getByText(/SAMU \(192\)/).last()).toBeVisible()
 })

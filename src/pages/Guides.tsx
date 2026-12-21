@@ -1,0 +1,166 @@
+import {
+  ArrowLeft,
+  Baby,
+  BookOpen,
+  CalendarCheck,
+  ClipboardCheck,
+  HeartPulse,
+  Microscope,
+  PackageCheck,
+  ShieldAlert,
+  Stethoscope,
+} from 'lucide-react'
+import { Link } from 'react-router-dom'
+import ClinicalNotice from '../components/ClinicalNotice'
+import PublicLayout from '../components/PublicLayout'
+import { useAuth } from '../lib/auth-context'
+
+export default function Guides() {
+  const { profile } = useAuth()
+  return (
+    <PublicLayout>
+      <div className="guides-page">
+        <Link
+          to={profile ? (profile.role === 'gestora' ? '/ubs' : '/acs') : '/'}
+          className="back-link"
+        >
+          <ArrowLeft size={18} />
+          {profile ? 'Voltar ao painel' : 'Voltar ao início'}
+        </Link>
+        <div className="page-heading">
+          <div>
+            <p className="eyebrow muted">ACESSO LIVRE</p>
+            <h1>Guias de saúde da mulher</h1>
+            <p>
+              Orientações educativas para conversar com a sua equipe de saúde.
+            </p>
+          </div>
+          <span className="access-icon amber">
+            <BookOpen size={30} />
+          </span>
+        </div>
+        <ClinicalNotice />
+        <section className="guide-card">
+          <div className="guide-heading">
+            <span className="care-icon care-0">
+              <Microscope size={25} />
+            </span>
+            <div>
+              <h2>Teste DNA-HPV e autocoleta</h2>
+              <p>Prevenção e rastreamento</p>
+            </div>
+          </div>
+          <p>
+            O teste molecular ajuda a identificar a presença do HPV relacionado
+            ao câncer do colo do útero. A equipe da UBS orienta o rastreamento
+            e, em situações previstas pelo protocolo, pode oferecer a
+            autocoleta.
+          </p>
+          <ol className="guide-steps">
+            <li>
+              <Stethoscope />
+              <div>
+                <strong>Converse com a UBS</strong>
+                <p>
+                  Confirme se a autocoleta é indicada para você e receba as
+                  instruções da equipe.
+                </p>
+              </div>
+            </li>
+            <li>
+              <PackageCheck />
+              <div>
+                <strong>Receba o kit e a orientação</strong>
+                <p>
+                  Siga exatamente as instruções do material fornecido pelo
+                  profissional de saúde.
+                </p>
+              </div>
+            </li>
+            <li>
+              <ClipboardCheck />
+              <div>
+                <strong>Entregue a amostra e acompanhe</strong>
+                <p>
+                  Devolva o kit conforme combinado e confirme com a UBS como
+                  receber o resultado.
+                </p>
+              </div>
+            </li>
+          </ol>
+          <a
+            className="source-link"
+            href="https://www.gov.br/inca/pt-br/assuntos/gestor-e-profissional-de-saude/controle-do-cancer-do-colo-do-utero/acoes/deteccao-precoce"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Fonte: INCA — detecção precoce
+          </a>
+        </section>
+        <section className="guide-card">
+          <div className="guide-heading">
+            <span className="care-icon care-1">
+              <Baby size={25} />
+            </span>
+            <div>
+              <h2>Pré-natal e puerpério</h2>
+              <p>Marcos da Rede Alyne</p>
+            </div>
+          </div>
+          <div className="guide-milestones">
+            <div>
+              <CalendarCheck />
+              <strong>Até 12 semanas</strong>
+              <p>Iniciar o pré-natal na UBS.</p>
+            </div>
+            <div>
+              <HeartPulse />
+              <strong>7 consultas ou mais</strong>
+              <p>Manter o acompanhamento conforme orientação da equipe.</p>
+            </div>
+            <div>
+              <Baby />
+              <strong>Até o 7º dia pós-parto</strong>
+              <p>Acompanhar a puérpera e o bebê com visita da equipe.</p>
+            </div>
+          </div>
+          <a
+            className="source-link"
+            href="https://bvsms.saude.gov.br/bvs/saudelegis/gm/2024/prt5350_13_09_2024.html"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Fonte: Ministério da Saúde — Rede Alyne
+          </a>
+        </section>
+        <section className="guide-card alert-guide">
+          <div className="guide-heading">
+            <span className="metric-icon red">
+              <ShieldAlert size={25} />
+            </span>
+            <div>
+              <h2>Sinais de alerta</h2>
+              <p>Gestação e puerpério</p>
+            </div>
+          </div>
+          <ClinicalNotice />
+          <ul>
+            <li>Dor de cabeça forte ou persistente.</li>
+            <li>Alterações repentinas na visão.</li>
+            <li>Inchaço súbito importante.</li>
+            <li>Sangramento vaginal ou febre.</li>
+            <li>Redução dos movimentos do bebê.</li>
+          </ul>
+          <a
+            className="source-link"
+            href="https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/saude-da-mulher/publicacoes/caderneta-brasileira-da-gestante.pdf"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Fonte: Ministério da Saúde — Caderneta Brasileira da Gestante
+          </a>
+        </section>
+      </div>
+    </PublicLayout>
+  )
+}

@@ -1,76 +1,44 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
-import { HeartPulse, Wifi, WifiOff } from 'lucide-react'
-import { checkSupabaseConnection, supabase } from './lib/supabase'
+import { lazy, Suspense } from 'react'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import AuthProvider from './components/AuthProvider'
+import TeamLayout from './components/TeamLayout'
+import Home from './pages/Home'
+import Login from './pages/Login'
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Queue = lazy(() => import('./pages/Queue'))
+const PatientJourney = lazy(() => import('./pages/PatientJourney'))
+const Guides = lazy(() => import('./pages/Guides'))
 
-function subscribeToConnection(callback: () => void) {
-  window.addEventListener('online', callback)
-  window.addEventListener('offline', callback)
-  return () => {
-    window.removeEventListener('online', callback)
-    window.removeEventListener('offline', callback)
-  }
-}
-
-function App() {
-  const online = useSyncExternalStore(
-    subscribeToConnection,
-    () => navigator.onLine,
-  )
-  const ConnectionIcon = online ? Wifi : WifiOff
-  const [backendStatus, setBackendStatus] = useState('verificando conexão')
-
-  useEffect(() => {
-    if (!online || !supabase) return
-
-    const controller = new AbortController()
-    const signal = AbortSignal.any([
-      controller.signal,
-      AbortSignal.timeout(8000),
-    ])
-    checkSupabaseConnection(signal)
-      .then((connected) => {
-        if (!controller.signal.aborted) {
-          setBackendStatus(connected ? 'conectado' : 'conexão indisponível')
-        }
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setBackendStatus('conexão indisponível')
-      })
-    return () => controller.abort()
-  }, [online])
-
-  const supabaseStatus = !supabase
-    ? 'configuração pendente'
-    : online
-      ? backendStatus
-      : 'offline'
-
+export default function App() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl items-center px-6 py-12">
-      <section className="w-full rounded-3xl border border-teal-100 bg-white p-8 shadow-sm">
-        <HeartPulse aria-hidden="true" className="mb-6 size-12 text-teal-700" />
-        <h1 className="text-3xl font-semibold tracking-tight text-teal-950">
-          Elo Cuidado
-        </h1>
-        <p className="mt-2 text-lg text-slate-600">
-          Ambiente de desenvolvimento
-        </p>
-        <div className="mt-8 space-y-3 border-t border-teal-100 pt-5 text-sm text-slate-600">
-          <p role="status" className="flex items-center gap-2">
-            <ConnectionIcon
-              aria-hidden="true"
-              className="size-5 text-teal-700"
+    <AuthProvider>
+      <BrowserRouter>
+        <Suspense fallback={<div className="center-state">Carregando…</div>}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/equipe" element={<Login />} />
+            <Route
+              path="/ubs"
+              element={
+                <TeamLayout>
+                  <Dashboard />
+                </TeamLayout>
+              }
             />
-            {online ? 'Online' : 'Offline'}
-          </p>
-          <p>Supabase: {supabaseStatus}</p>
-        </div>
-        <p className="mt-6 text-sm text-slate-500">
-          Protótipo demonstrativo com dados 100% fictícios.
-        </p>
-      </section>
-    </main>
+            <Route
+              path="/acs"
+              element={
+                <TeamLayout acsOnly>
+                  <Queue />
+                </TeamLayout>
+              }
+            />
+            <Route path="/paciente" element={<PatientJourney />} />
+            <Route path="/guias" element={<Guides />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
+      </BrowserRouter>
+    </AuthProvider>
   )
 }
-
-export default App
