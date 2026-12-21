@@ -2,9 +2,17 @@ import type { ReactNode } from 'react'
 import Brand from './Brand'
 import ConnectionStatus from './ConnectionStatus'
 
-export default function PublicLayout({ children }: { children: ReactNode }) {
+export default function PublicLayout({
+  children,
+  theme = 'patient',
+}: {
+  children: ReactNode
+  theme?: 'patient' | 'team'
+}) {
   return (
-    <div className="public-shell">
+    <div
+      className={`public-shell ${theme === 'patient' ? 'patient-theme' : 'team-theme'}`}
+    >
       <header className="public-header">
         <div className="public-header-inner">
           <Brand />

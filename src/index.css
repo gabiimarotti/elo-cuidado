@@ -140,18 +140,18 @@ small {
   display: grid;
   place-items: center;
   border-radius: 12px;
-  background: #087e79;
+  background: #a64f61;
   color: white;
 }
 .brand strong {
   display: block;
-  color: #143d3b;
+  color: #853b4d;
   font-size: 1.18rem;
   font-weight: 770;
   letter-spacing: -0.04em;
 }
 .brand small {
-  color: #526c69;
+  color: #76545a;
   font-size: 0.69rem;
   font-weight: 500;
   margin-top: 1px;
@@ -239,13 +239,14 @@ small {
 }
 .home-hero {
   display: grid;
-  grid-template-columns: 1.3fr 0.9fr;
+  grid-template-columns: 1.13fr 0.87fr;
   min-height: 350px;
   overflow: hidden;
   border-radius: 28px;
   position: relative;
-  padding: 48px 50px;
-  background: #0a5552;
+  padding: 24px;
+  gap: 32px;
+  background: #a64f61;
   color: white;
 }
 .hero-copy {
@@ -255,13 +256,11 @@ small {
   flex-direction: column;
   justify-content: center;
   gap: 13px;
-}
-.hero-copy .eyebrow {
-  color: #bce6d9;
+  padding: 24px 14px 24px 24px;
 }
 .hero-copy h1 {
   font-size: 0.95rem;
-  color: #f0fbf9;
+  color: #fff0ee;
   letter-spacing: 0.01em;
   font-weight: 650;
 }
@@ -273,86 +272,26 @@ small {
   color: #fff;
 }
 .hero-description {
-  color: #d5ebe5;
+  color: #fff1ee;
   max-width: 480px;
   font-size: 1rem;
   line-height: 1.7;
 }
-.hero-tags {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 6px;
-}
-.hero-tags span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  border-radius: 99px;
-  padding: 8px 11px;
-  border: 1px solid #4b8a81;
-  color: #e7f7f3;
-  font-size: 0.77rem;
-}
 .hero-visual {
-  display: grid;
-  place-items: center;
+  min-width: 0;
+  min-height: 320px;
   position: relative;
-  min-height: 280px;
-  isolation: isolate;
+  overflow: hidden;
+  border-radius: 17px;
+  background: #edb0bb;
 }
-.hero-orbit {
+.hero-visual img {
+  width: 100%;
+  height: 100%;
   position: absolute;
-  border: 1px solid #62b4a180;
-  border-radius: 50%;
-  width: 280px;
-  height: 280px;
-}
-.orbit-two {
-  width: 360px;
-  height: 360px;
-  border-style: dashed;
-}
-.hero-center {
-  border: 1px solid #8bd5c1;
-  display: grid;
-  place-items: center;
-  background: #267b73;
-  color: #d2f4e8;
-  width: 150px;
-  height: 150px;
-  border-radius: 48%;
-  transform: rotate(-7deg);
-}
-.orbit-node {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  width: 65px;
-  height: 65px;
-  background: #d6efe4;
-  color: #185f57;
-  border-radius: 20px;
-  box-shadow: 0 10px 30px #002e2b50;
-}
-.node-one {
-  top: 4%;
-  right: 18%;
-  transform: rotate(10deg);
-}
-.node-two {
-  bottom: 8%;
-  right: 10%;
-  background: #f4ddd7;
-  color: #ac5652;
-  transform: rotate(-8deg);
-}
-.node-three {
-  left: 5%;
-  top: 44%;
-  background: #f5e2b6;
-  color: #885b1b;
-  transform: rotate(-9deg);
+  inset: 0;
+  object-fit: cover;
+  object-position: center 24%;
 }
 .access-section {
   margin-top: 36px;
@@ -396,8 +335,7 @@ small {
 }
 .access-card:hover {
   border-color: #83bdb6;
-  box-shadow: 0 8px 26px #123d3c12;
-  transform: translateY(-2px);
+  background: #fffaf8;
 }
 .access-primary {
   border-color: #a5d1c9;
@@ -1305,27 +1243,12 @@ small {
 }
 @media (max-width: 850px) {
   .home-hero {
-    padding: 32px;
-    grid-template-columns: 1fr 0.65fr;
+    padding: 20px;
+    gap: 16px;
+    grid-template-columns: 1fr 0.75fr;
   }
   .hero-visual {
     min-height: 245px;
-  }
-  .hero-orbit {
-    width: 220px;
-    height: 220px;
-  }
-  .orbit-two {
-    width: 280px;
-    height: 280px;
-  }
-  .hero-center {
-    width: 125px;
-    height: 125px;
-  }
-  .orbit-node {
-    width: 52px;
-    height: 52px;
   }
   .access-grid {
     grid-template-columns: 1fr;
@@ -1452,13 +1375,15 @@ small {
     padding: 20px 0 35px;
   }
   .home-hero {
-    padding: 26px 22px;
+    padding: 20px;
     grid-template-columns: 1fr;
+    gap: 18px;
     min-height: auto;
     border-radius: 21px;
   }
   .hero-copy {
     gap: 12px;
+    padding: 4px 1px;
   }
   .hero-title {
     font-size: 2.43rem;
@@ -1467,48 +1392,9 @@ small {
     font-size: 0.92rem;
   }
   .hero-visual {
-    min-height: 150px;
-    margin-top: 10px;
-  }
-  .hero-orbit {
-    width: 142px;
-    height: 142px;
-  }
-  .orbit-two {
-    width: 190px;
-    height: 190px;
-  }
-  .hero-center {
-    width: 82px;
-    height: 82px;
-  }
-  .hero-center svg {
-    width: 48px;
-    height: 48px;
-  }
-  .orbit-node {
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
-  }
-  .orbit-node svg {
-    width: 20px;
-  }
-  .node-one {
-    right: 26%;
-  }
-  .node-two {
-    right: 23%;
-  }
-  .node-three {
-    left: 24%;
-  }
-  .hero-tags {
-    gap: 6px;
-  }
-  .hero-tags span {
-    font-size: 0.68rem;
-    padding: 7px 8px;
+    min-height: 200px;
+    margin-top: 0;
+    border-radius: 13px;
   }
   .access-section {
     margin-top: 25px;
@@ -2339,4 +2225,127 @@ small {
   color: #526f69;
   font-size: 0.72rem;
   line-height: 1.4;
+}
+
+/* Warm public-facing palette, scoped so the clinical workspace keeps its teal. */
+.patient-theme {
+  --teal: #a64f61;
+  --teal-dark: #853b4d;
+  --ink: #5d303a;
+  --muted: #79565b;
+  --border: #eedbd9;
+  background: #fcf6f4;
+  color: #4d3036;
+}
+.patient-theme :is(button, a, input, select, textarea):focus-visible {
+  outline-color: #c06779;
+}
+.patient-theme .public-footer,
+.patient-theme .access-card p,
+.patient-theme .page-heading p:not(.eyebrow),
+.patient-theme .guide-heading p,
+.patient-theme .guide-card > p,
+.patient-theme .guide-card li p,
+.patient-theme .patient-guide-info p,
+.patient-theme .journey-next p,
+.patient-theme .guide-milestones p {
+  color: var(--muted);
+}
+.patient-theme .eyebrow.muted,
+.patient-theme .back-link,
+.patient-theme .text-button,
+.patient-theme .source-link {
+  color: var(--teal-dark);
+}
+.patient-theme .access-icon.rose,
+.patient-theme .patient-guide-info .access-icon {
+  background: #f7e1df;
+  color: #a64f61;
+}
+.patient-theme .access-card .access-arrow {
+  color: var(--teal-dark);
+}
+.patient-theme .access-primary {
+  border-color: #c7ddd4;
+}
+.patient-theme .access-primary h3,
+.patient-theme .access-primary .access-arrow {
+  color: #075e5b;
+}
+.patient-theme .access-primary .access-icon {
+  background: #e4f2ec;
+  color: #087e79;
+}
+.patient-theme :is(.access-icon.amber, .guide-topic-icon) {
+  background: #fbefcf;
+  color: #8a601d;
+}
+.patient-theme .access-card {
+  border-radius: 14px;
+}
+.patient-theme .access-card:hover {
+  border-color: #c8919b;
+}
+.patient-theme .secondary-button {
+  border-color: #e4c9cc;
+}
+.patient-theme .secondary-button:hover {
+  background: #fbe9e7;
+  border-color: #ca9da5;
+}
+.patient-theme .login-form label {
+  color: #633b44;
+}
+.patient-theme .login-form input {
+  border-color: #e5cdd0;
+  background: #fffdfc;
+  color: #4d3036;
+}
+.patient-theme .journey-next,
+.patient-theme .guide-button,
+.patient-theme .guide-steps li,
+.patient-theme .guide-milestones > div {
+  background: #fbebe8;
+}
+.patient-theme .journey-next,
+.patient-theme .journey-next strong,
+.patient-theme .guide-button,
+.patient-theme .guide-steps strong,
+.patient-theme .guide-milestones strong,
+.patient-theme .step-caption,
+.patient-theme .step-complete .step-caption,
+.patient-theme .care-progress-summary {
+  color: #853b4d;
+}
+.patient-theme .guide-button:hover {
+  background: #f2d7d6;
+}
+.patient-theme .guide-steps li svg,
+.patient-theme .guide-milestones svg {
+  background: #f8e8be;
+  color: #8a601d;
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  border-radius: 9px;
+  stroke-width: 1.8;
+}
+.patient-theme .care-step:not(:last-child)::after {
+  background: #ebd7d9;
+}
+.patient-theme .care-step.step-complete:not(:last-child)::after {
+  background: #c57b88;
+}
+.patient-theme .step-pending .step-marker {
+  background: #f1e4e5;
+  color: #79565b;
+}
+.patient-theme .step-unknown .step-marker {
+  color: #79565b;
+  border-color: #c49da3;
+}
+.demo-emails .demo-hint {
+  font-weight: 400;
+  line-height: 1.5;
+  color: #526f69;
 }

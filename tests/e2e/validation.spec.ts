@@ -170,3 +170,40 @@ test('manifest e recursos de instalação PWA são válidos', async ({
     await cdp.detach()
   }
 })
+
+test('os três perfis de demonstração preenchem o acesso completo', async ({
+  page,
+}) => {
+  test.skip(!credentials, 'Credenciais locais de demonstração necessárias')
+  await page.goto('/equipe')
+  for (const demo of [
+    {
+      label: 'ACS · Microárea 01',
+      email: 'acs1@elo-demo.local',
+      password: credentials!.DEMO_ACS1_PASSWORD,
+    },
+    {
+      label: 'ACS · Microárea 02',
+      email: 'acs2@elo-demo.local',
+      password: credentials!.DEMO_ACS2_PASSWORD,
+    },
+    {
+      label: 'Gestora UBS',
+      email: 'gestora@elo-demo.local',
+      password: credentials!.DEMO_GESTORA_PASSWORD,
+    },
+  ]) {
+    await page.getByRole('button', { name: demo.label, exact: true }).click()
+    await expect(page.getByLabel('E-mail')).toHaveValue(demo.email)
+    // Compare without exposing the demo password in failure output.
+    expect(
+      (await page.getByLabel('Senha', { exact: true }).inputValue()) ===
+        demo.password,
+    ).toBe(true)
+  }
+  await page
+    .getByRole('button', { name: 'ACS · Microárea 01', exact: true })
+    .click()
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click()
+  await expect(page.getByText('8 registros', { exact: true })).toBeVisible()
+})

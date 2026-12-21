@@ -28,6 +28,23 @@ export default function Login() {
   const [visible, setVisible] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const demos = [
+    {
+      label: 'ACS · Microárea 01',
+      email: 'acs1@elo-demo.local',
+      password: import.meta.env.VITE_DEMO_ACS1_PASSWORD,
+    },
+    {
+      label: 'ACS · Microárea 02',
+      email: 'acs2@elo-demo.local',
+      password: import.meta.env.VITE_DEMO_ACS2_PASSWORD,
+    },
+    {
+      label: 'Gestora UBS',
+      email: 'gestora@elo-demo.local',
+      password: import.meta.env.VITE_DEMO_GESTORA_PASSWORD,
+    },
+  ]
   if (profile)
     return (
       <Navigate to={profile.role === 'gestora' ? '/ubs' : '/acs'} replace />
@@ -55,7 +72,7 @@ export default function Login() {
     }
   }
   return (
-    <PublicLayout>
+    <PublicLayout theme="team">
       <div className="login-layout">
         <section className="login-intro">
           <Link to="/" className="back-link">
@@ -153,28 +170,27 @@ export default function Login() {
             </form>
           )}
           <div className="demo-emails">
-            <p>Preencher e-mail de demonstração</p>
-            <button
-              className="demo-option"
-              type="button"
-              onClick={() => setEmail('acs1@elo-demo.local')}
-            >
-              ACS · Microárea 01
-            </button>
-            <button
-              className="demo-option"
-              type="button"
-              onClick={() => setEmail('acs2@elo-demo.local')}
-            >
-              ACS · Microárea 02
-            </button>
-            <button
-              className="demo-option"
-              type="button"
-              onClick={() => setEmail('gestora@elo-demo.local')}
-            >
-              Gestora UBS
-            </button>
+            <p>Preencher acesso de demonstração</p>
+            {demos.map((demo) => (
+              <button
+                key={demo.email}
+                className="demo-option"
+                type="button"
+                onClick={() => {
+                  setEmail(demo.email)
+                  setPassword(demo.password || '')
+                  setVisible(false)
+                  setError('')
+                }}
+              >
+                {demo.label}
+              </button>
+            ))}
+            <p className="demo-hint">
+              {demos.every((demo) => demo.password)
+                ? 'Escolha um perfil para preencher e-mail e senha. Depois, toque em Entrar.'
+                : 'Escolha um perfil e informe a senha de demonstração.'}
+            </p>
           </div>
         </section>
       </div>
