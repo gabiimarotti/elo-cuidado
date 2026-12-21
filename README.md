@@ -1,6 +1,6 @@
 # Elo Cuidado
 
-PWA de demonstração para busca ativa e continuidade do cuidado em saúde da mulher. O MVP do hackathon Tech Girls está descrito em [elo_cuidado_especificacao_mvp.md](elo_cuidado_especificacao_mvp.md). Esta versão inicial contém o ambiente de desenvolvimento e uma tela de verificação.
+PWA de demonstração para busca ativa e continuidade do cuidado em saúde da mulher. O MVP do hackathon Tech Girls está descrito em [elo_cuidado_especificacao_mvp.md](elo_cuidado_especificacao_mvp.md). A interface inclui login da equipe, dashboard, fila ACS, registro de visitas, histórico, lembretes simulados, área da paciente e guias educativos.
 
 ## Requisitos
 
@@ -18,6 +18,8 @@ npm run dev
 
 Abra `http://localhost:5173` no navegador. Copie `.env.example` para `.env.local` e preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` para conectar o ambiente ao projeto Supabase. Use somente a chave pública publishable no frontend. O arquivo `.env.local` é ignorado pelo Git.
 
+Para entrar como ACS ou gestora, selecione o e-mail de demonstração desejado e use a senha correspondente no arquivo local `.env.demo.local`. Na jornada da paciente, o código fictício `PAC-001` e o PIN `1234` permitem experimentar o acesso público restrito.
+
 ## Verificações
 
 ```sh
@@ -29,7 +31,7 @@ npm run build
 npm run preview
 ```
 
-O teste E2E utiliza o build de produção no localhost e verifica a interface e o carregamento offline; o teste de conexão requer `.env.local`. As funcionalidades do MVP serão implementadas em etapas posteriores.
+Os testes E2E utilizam o build de produção no localhost e verificam as entradas, autenticação, filtros, jornada, chamadas de visita/lembrete e carregamento offline dos guias. Os fluxos de equipe usam `.env.local` e `.env.demo.local`. O cache persistente da fila e o envio de ações offline serão implementados na etapa de sincronização.
 
 ## Supabase
 
