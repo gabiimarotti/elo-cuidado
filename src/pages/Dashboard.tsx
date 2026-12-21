@@ -28,9 +28,8 @@ const priorities = [
 
 export default function Dashboard() {
   const { profile } = useAuth()
-  const { patients, error, loading, refreshing, refresh } = usePatients(
-    profile!.id,
-  )
+  const { patients, error, loading, refreshing, refresh, savedAt } =
+    usePatients(profile!)
   const [filters, setFilters] = useState(emptyFilters)
   const visible = filterPatients(patients, filters)
   const overview = filterPatients(patients, {
@@ -59,7 +58,13 @@ export default function Dashboard() {
           </Link>
         )}
       </div>
-      <RefreshBar refresh={refresh} refreshing={refreshing} />
+      <RefreshBar
+        refresh={refresh}
+        refreshing={refreshing}
+        loading={loading}
+        dataError={error}
+        savedAt={savedAt}
+      />
       {error && (
         <p className="form-error" role="alert">
           {error}

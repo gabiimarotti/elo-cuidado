@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,18 +11,16 @@ import { Link } from 'react-router-dom'
 import PublicLayout from '../components/PublicLayout'
 import ClinicalNotice from '../components/ClinicalNotice'
 import CareProgress from '../components/CareProgress'
-import { supabase } from '../lib/supabase'
+import {
+  cacheJourney,
+  fetchJourney,
+  forgetJourney,
+  readJourney,
+  type Journey,
+} from '../lib/patient-journey'
 import { useOnline } from '../lib/use-online'
 import { careLabel } from '../lib/team'
 import { StatusBadge } from '../components/PatientBadge'
-
-type Journey = {
-  codigo_paciente: string
-  linha_cuidado: string
-  etapa_atual: string
-  indicador_janela: string
-  status_busca_ativa: string
-}
 
 export default function PatientJourney() {
   const [code, setCode] = useState('')
@@ -31,32 +29,98 @@ export default function PatientJourney() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const online = useOnline()
+  const [savedOffline, setSavedOffline] = useState(false)
+  const [cacheUnavailable, setCacheUnavailable] = useState(false)
+  const active = useRef<{ code: string; pin: string } | null>(null)
+  useEffect(() => {
+    if (!online || !active.current) return
+    const credentials = active.current
+    let cancelled = false
+    let refreshing = false
+    async function refresh() {
+      if (refreshing || cancelled || active.current !== credentials) return
+      refreshing = true
+      try {
+        const fresh = await fetchJourney(credentials.code, credentials.pin)
+        if (cancelled || active.current !== credentials) return
+        if (!fresh) {
+          active.current = null
+          setJourney(null)
+          setError('Código ou PIN inválido.')
+          await forgetJourney(credentials.code, credentials.pin)
+          return
+        }
+        const saved = await cacheJourney(fresh, credentials.pin).then(
+          () => true,
+          () => false,
+        )
+        if (!cancelled && active.current === credentials) {
+          setJourney(fresh)
+          setSavedOffline(false)
+          setCacheUnavailable(!saved)
+        }
+      } catch {
+        // Retain the last verified copy while the API is unavailable.
+      } finally {
+        refreshing = false
+      }
+    }
+    void refresh()
+    const timer = savedOffline
+      ? window.setInterval(() => void refresh(), 15000)
+      : undefined
+    return () => {
+      cancelled = true
+      window.clearInterval(timer)
+    }
+  }, [online, savedOffline])
   async function submit(event: FormEvent) {
     event.preventDefault()
     setError('')
+    setCacheUnavailable(false)
+    active.current = null
     setJourney(null)
-    if (!supabase || !online) {
-      setError('Conecte-se para consultar sua jornada.')
-      return
-    }
     setBusy(true)
+    const credentials = { code: code.trim().toUpperCase(), pin }
     try {
-      const { data, error: rpcError } = await supabase.rpc('jornada_paciente', {
-        p_codigo_paciente: code.trim().toUpperCase(),
-        p_pin_demo: pin,
-      })
-      if (rpcError) {
-        setError('Não foi possível consultar a jornada.')
-        return
+      let fresh: Journey | null = null
+      if (navigator.onLine) {
+        try {
+          fresh = await fetchJourney(credentials.code, credentials.pin)
+          if (!fresh) {
+            await forgetJourney(credentials.code, credentials.pin).catch(
+              () => {},
+            )
+            setError('Código ou PIN inválido.')
+            return
+          }
+        } catch {
+          /* A previously verified local copy can be opened when the API is unavailable. */
+        }
       }
-      if (!data) {
-        setError('Código ou PIN inválido.')
-        return
+      if (fresh) {
+        const saved = await cacheJourney(fresh, credentials.pin).then(
+          () => true,
+          () => false,
+        )
+        setCacheUnavailable(!saved)
+        setJourney(fresh)
+        setSavedOffline(false)
+      } else {
+        const cached = await readJourney(credentials.code, credentials.pin)
+        if (!cached) {
+          setError(
+            'Código ou PIN inválido, ou jornada ainda não salva neste dispositivo.',
+          )
+          return
+        }
+        setJourney(cached.journey)
+        setSavedOffline(true)
       }
-      setJourney(data as Journey)
+      active.current = credentials
       setPin('')
     } catch {
-      setError('Conexão indisponível. Tente novamente.')
+      setError('Não foi possível abrir a jornada salva. Tente novamente.')
     } finally {
       setBusy(false)
     }
@@ -91,11 +155,22 @@ export default function PatientJourney() {
                 <button
                   type="button"
                   className="text-button"
-                  onClick={() => setJourney(null)}
+                  onClick={() => {
+                    active.current = null
+                    setJourney(null)
+                  }}
                 >
                   Sair da jornada
                 </button>
               </div>
+              {savedOffline && (
+                <p className="pending-badge">Jornada salva offline</p>
+              )}
+              {cacheUnavailable && (
+                <p className="pending-badge">
+                  Não foi possível salvar a jornada para acesso offline.
+                </p>
+              )}
               <CareProgress patient={journey} />
               <div className="journey-next">
                 <ArrowRight size={20} />
@@ -159,11 +234,7 @@ export default function PatientJourney() {
                   {error}
                 </p>
               )}
-              <button
-                className="primary-button"
-                disabled={busy || !online}
-                type="submit"
-              >
+              <button className="primary-button" disabled={busy} type="submit">
                 {busy ? 'Consultando…' : 'Ver minha jornada'}
                 <ArrowRight size={19} />
               </button>

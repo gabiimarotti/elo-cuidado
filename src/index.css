@@ -2293,3 +2293,45 @@ small {
     margin-top: 3px;
   }
 }
+
+.refresh-bar .refresh-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 5px;
+}
+.refresh-status-line {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.sync-done {
+  color: #08766e;
+  font-weight: 650;
+}
+.pending-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 7px;
+  color: #916218;
+  background: #fff0d6;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  font-weight: 650;
+  padding: 4px 8px;
+}
+.sync-error {
+  max-width: 270px;
+  color: #a34d45;
+  font-size: 0.76rem;
+}
+.history-list .pending-badge {
+  margin-top: 6px;
+}
+.cache-time {
+  color: #6b807b;
+  font-size: 0.72rem;
+  line-height: 1.4;
+}

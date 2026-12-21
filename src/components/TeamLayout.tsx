@@ -28,7 +28,7 @@ export default function TeamLayout({
   const [menuOpen, setMenuOpen] = useState(false)
   const [logoutError, setLogoutError] = useState('')
   if (loading) return <div className="center-state">Carregando seu perfil…</div>
-  if (!session) return <Navigate to="/equipe" replace />
+  if (!session && !profile) return <Navigate to="/equipe" replace />
   if (!profile || error)
     return (
       <div className="center-state">
