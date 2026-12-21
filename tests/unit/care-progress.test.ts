@@ -67,6 +67,19 @@ describe('progresso das linhas de cuidado', () => {
       })?.completed,
     ).toBe(3)
   })
+  it('mantém pendente a visita puerperal quando a janela informa que ainda não ocorreu', () => {
+    const progress = getCareProgress({
+      ...base,
+      linha_cuidado: 'Puerperio',
+      etapa_atual: 'Visita puerperal pendente',
+      indicador_janela: 'Dia 5 de 7 sem visita registrada',
+    })
+    expect(progress?.summary).toBe('Visita puerperal pendente')
+    expect(progress?.steps).toEqual([
+      { label: 'Visita', state: 'current' },
+      { label: 'Retorno', state: 'pending' },
+    ])
+  })
   it('marca a visita puerperal registrada sem inferir retorno concluído', () => {
     const progress = getCareProgress({
       ...base,

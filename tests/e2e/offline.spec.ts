@@ -15,6 +15,24 @@ test('ACS mantém a fila, registra visita offline, recarrega e sincroniza o mesm
     const original = window.fetch.bind(window)
     window.fetch = async (input, init) => {
       const url = input instanceof Request ? input.url : String(input)
+      if (url.includes('/rest/v1/lembretes_simulados?'))
+        return new Response(
+          JSON.stringify([
+            {
+              id: 'reminder-previous',
+              codigo_paciente: 'PAC-002',
+              microarea_id: 'MICRO-01',
+              created_at: '2026-12-20T12:34:00Z',
+            },
+            {
+              id: 'reminder-other-area',
+              codigo_paciente: 'PAC-002',
+              microarea_id: 'MICRO-02',
+              created_at: '2026-12-21T12:34:00Z',
+            },
+          ]),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        )
       const visit = url.endsWith('/rest/v1/rpc/registrar_visita')
       const reminder = url.endsWith('/rest/v1/rpc/registrar_lembrete')
       if (!visit && !reminder) return original(input, init)
@@ -98,6 +116,15 @@ test('ACS mantém a fila, registra visita offline, recarrega e sincroniza o mesm
       .getByRole('dialog')
       .getByText('Aguardando sincronização', { exact: false }),
   ).toBeVisible()
+  const priorReminder = await page.evaluate(() =>
+    new Intl.DateTimeFormat('pt-BR', {
+      dateStyle: 'short',
+      timeStyle: 'short',
+    }).format(new Date('2026-12-20T12:34:00Z')),
+  )
+  await expect(
+    page.getByRole('region', { name: 'Último lembrete enviado' }),
+  ).toContainText(priorReminder)
   await page.getByRole('dialog').getByRole('button', { name: 'Fechar' }).click()
   const calls = () =>
     page.evaluate(() =>
@@ -169,6 +196,15 @@ test('ACS mantém a fila, registra visita offline, recarrega e sincroniza o mesm
   await expect(
     page.getByText('1 registro aguardando sincronização', { exact: true }),
   ).toBeVisible()
+  await patient.getByRole('button', { name: 'Ver histórico' }).click()
+  const reminderRegion = page.getByRole('region', {
+    name: 'Último lembrete enviado',
+  })
+  await expect(reminderRegion).toContainText(priorReminder)
+  await expect(reminderRegion).toContainText(
+    'Lembrete aguardando sincronização',
+  )
+  await page.getByRole('dialog').getByRole('button', { name: 'Fechar' }).click()
   // An expired session can be discarded by the auth SDK while in the field.
   // Simulate that storage state without exposing or altering a real token.
   await page.evaluate(() => {
@@ -199,6 +235,19 @@ test('ACS mantém a fila, registra visita offline, recarrega e sincroniza o mesm
   expect(reminders).toHaveLength(1)
   expect(reminders[0].p_codigo_paciente).toBe('PAC-002')
   expect(reminders[0].p_id).toMatch(/^[0-9a-f-]{36}$/)
+  await patient.getByRole('button', { name: 'Ver histórico' }).click()
+  await expect(reminderRegion).toBeVisible()
+  await expect(reminderRegion).not.toContainText(priorReminder)
+  await expect(reminderRegion).not.toContainText(
+    'Lembrete aguardando sincronização',
+  )
+  const sentText = await reminderRegion.locator('p').innerText()
+  await page.getByRole('dialog').getByRole('button', { name: 'Fechar' }).click()
+  await context.setOffline(true)
+  await page.reload()
+  await expect(page.getByText('8 registros', { exact: true })).toBeVisible()
+  await patient.getByRole('button', { name: 'Ver histórico' }).click()
+  await expect(reminderRegion.locator('p')).toHaveText(sentText)
 })
 
 test('a paciente consulta a última jornada offline com PIN válido', async ({

@@ -125,6 +125,18 @@ export function getCareProgress(
       }
     }
     if (
+      stage.includes('visita puerperal pendente') ||
+      window.includes('sem visita')
+    ) {
+      return {
+        kind: 'milestones',
+        completed: 0,
+        total: 2,
+        summary: 'Visita puerperal pendente',
+        steps: stepsFor(labels, 0),
+      }
+    }
+    if (
       stage.includes('visita inicial registrada') ||
       stage.includes('visita puerperal concluida') ||
       window.includes('visita registrada')
@@ -142,18 +154,6 @@ export function getCareProgress(
           { label: 'Visita', state: 'complete' },
           { label: 'Retorno', state: pendingReturn ? 'current' : 'unknown' },
         ],
-      }
-    }
-    if (
-      stage.includes('visita puerperal pendente') ||
-      window.includes('sem visita')
-    ) {
-      return {
-        kind: 'milestones',
-        completed: 0,
-        total: 2,
-        summary: 'Visita puerperal pendente',
-        steps: stepsFor(labels, 0),
       }
     }
   }

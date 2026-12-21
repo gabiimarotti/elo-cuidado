@@ -7,12 +7,10 @@ export default function PublicLayout({
   theme = 'patient',
 }: {
   children: ReactNode
-  theme?: 'patient' | 'team'
+  theme?: 'patient' | 'team' | 'guides'
 }) {
   return (
-    <div
-      className={`public-shell ${theme === 'patient' ? 'patient-theme' : 'team-theme'}`}
-    >
+    <div className={`public-shell ${theme}-theme`}>
       <header className="public-header">
         <div className="public-header-inner">
           <Brand />

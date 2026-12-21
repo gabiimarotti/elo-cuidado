@@ -51,6 +51,9 @@ test('ACS consulta somente sua microárea e registra contato pelo formulário', 
   page,
 }) => {
   test.skip(!credentials, 'Credenciais locais de demonstração necessárias')
+  await page.route('**/rest/v1/lembretes_simulados?*', (route) =>
+    route.fulfill({ json: [] }),
+  )
   await login(page, 'acs1@elo-demo.local', credentials!.DEMO_ACS1_PASSWORD)
   await expect(page).toHaveURL(/\/acs$/)
   await expect(
@@ -105,6 +108,9 @@ test('ACS consulta somente sua microárea e registra contato pelo formulário', 
       .getByRole('dialog')
       .getByRole('heading', { name: 'Histórico de visitas' }),
   ).toBeVisible()
+  await expect(
+    page.getByRole('region', { name: 'Último lembrete enviado' }),
+  ).toContainText('Nenhum lembrete registrado.')
   await page.getByRole('dialog').getByRole('button', { name: 'Fechar' }).click()
   await card.getByRole('button', { name: 'Enviar lembrete' }).click()
   await expect(
@@ -128,6 +134,18 @@ test('ACS consulta somente sua microárea e registra contato pelo formulário', 
     page.getByText('Lembrete registrado', { exact: true }),
   ).toBeVisible()
   expect(reminderMocked).toBe(1)
+  await card.getByRole('button', { name: 'Ver histórico' }).click()
+  const lastReminder = page.getByRole('region', {
+    name: 'Último lembrete enviado',
+  })
+  await expect(lastReminder.locator('p')).toHaveText(
+    /\d{2}\/\d{2}\/\d{4}, \d{2}:\d{2}/,
+  )
+  await page.getByRole('dialog').getByRole('button', { name: 'Fechar' }).click()
+  const otherPatient = page.getByRole('article').filter({ hasText: 'PAC-002' })
+  await otherPatient.getByRole('button', { name: 'Ver histórico' }).click()
+  await expect(lastReminder).toContainText('Nenhum lembrete registrado.')
+  await page.getByRole('dialog').getByRole('button', { name: 'Fechar' }).click()
   await page.getByRole('button', { name: 'Sair' }).click()
   await expect(page).toHaveURL(/\/$/)
   await page.goto('/acs')
@@ -203,4 +221,27 @@ test('uma atualização mais recente prevalece sobre a consulta inicial atrasada
   } finally {
     release()
   }
+})
+
+test('ACS busca por código, vê filtros vazios e restaura a lista original', async ({
+  page,
+}) => {
+  test.skip(!credentials, 'Credenciais locais de demonstração necessárias')
+  await login(page, 'acs1@elo-demo.local', credentials!.DEMO_ACS1_PASSWORD)
+  await expect(page.getByText('8 registros', { exact: true })).toBeVisible()
+  const filterButton = page.getByRole('button', {
+    name: 'Filtros',
+    exact: true,
+  })
+  if (await filterButton.isVisible()) await filterButton.click()
+  await page.getByLabel('Buscar paciente').fill('PAC-003')
+  await expect(page.getByText('1 registros', { exact: true })).toBeVisible()
+  await expect(page.getByRole('article')).toHaveCount(1)
+  await expect(page.getByRole('article')).toContainText('PAC-003')
+  await page.getByLabel('Buscar paciente').fill('PAC-999')
+  await expect(
+    page.getByText('Nenhum registro para os filtros selecionados.'),
+  ).toBeVisible()
+  await page.getByRole('button', { name: 'Limpar', exact: true }).click()
+  await expect(page.getByText('8 registros', { exact: true })).toBeVisible()
 })

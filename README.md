@@ -104,4 +104,4 @@ O arquivo de configuração do Codex em `.codex/config.toml` contém a integraç
 
 Os campos `VITE_DEMO_ACS1_PASSWORD`, `VITE_DEMO_ACS2_PASSWORD` e `VITE_DEMO_GESTORA_PASSWORD` são opcionais e públicos no build. Configure somente as senhas das três contas sintéticas da demonstração. Nunca utilize senhas de contas reais ou administrativas nessas variáveis.
 
-Foto ilustrativa da página inicial: [Thirdman / Pexels](https://www.pexels.com/photo/a-woman-with-short-hair-consulting-a-doctor-7659861/).
+Foto ilustrativa da página inicial fornecida pela autora do projeto.

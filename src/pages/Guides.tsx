@@ -19,7 +19,7 @@ import { useAuth } from '../lib/auth-context'
 export default function Guides() {
   const { profile } = useAuth()
   return (
-    <PublicLayout>
+    <PublicLayout theme="guides">
       <div className="guides-page">
         <Link
           to={profile ? (profile.role === 'gestora' ? '/ubs' : '/acs') : '/'}

@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie'
-import type { Patient, Profile, Visit } from './team'
+import type { Patient, Profile, ReminderStamp, Visit } from './team'
 
 export type VisitPayload = {
   eventId: string
@@ -32,7 +32,13 @@ export type QueuedAction = {
 
 type CachedPatient = Patient & { userId: string }
 type CachedVisit = Visit & { userId: string }
-type Snapshot = { userId: string; fetchedAt: string; requestedAt: number }
+type CachedReminder = ReminderStamp & { userId: string }
+type Snapshot = {
+  userId: string
+  fetchedAt: string
+  requestedAt: number
+  remindersFetched?: boolean
+}
 export type EncryptedJourney = {
   code: string
   salt: ArrayBuffer
@@ -45,6 +51,7 @@ class EloDatabase extends Dexie {
   profiles!: Table<Profile, string>
   busca_ativa_cache!: Table<CachedPatient, [string, string]>
   historico_cache!: Table<CachedVisit, [string, string]>
+  lembretes_cache!: Table<CachedReminder, [string, string]>
   snapshots!: Table<Snapshot, string>
   sync_queue!: Table<QueuedAction, string>
   patient_journeys!: Table<EncryptedJourney, string>
@@ -58,6 +65,10 @@ class EloDatabase extends Dexie {
       snapshots: '&userId',
       sync_queue: '&eventId,userId,[userId+sincronizado]',
       patient_journeys: '&code',
+    })
+    // Preserve the existing cache and outbox when upgrading installed PWAs.
+    this.version(2).stores({
+      lembretes_cache: '[userId+id],userId,[userId+codigo_paciente]',
     })
   }
 }
@@ -81,6 +92,7 @@ export async function cacheProfile(profile: Profile) {
       offlineDb.profiles,
       offlineDb.busca_ativa_cache,
       offlineDb.historico_cache,
+      offlineDb.lembretes_cache,
       offlineDb.snapshots,
     ],
     async () => {
@@ -95,6 +107,10 @@ export async function cacheProfile(profile: Profile) {
           .equals(profile.id)
           .delete()
         await offlineDb.historico_cache
+          .where('userId')
+          .equals(profile.id)
+          .delete()
+        await offlineDb.lembretes_cache
           .where('userId')
           .equals(profile.id)
           .delete()
@@ -116,12 +132,14 @@ export async function clearStaleProfile(userId: string) {
       offlineDb.profiles,
       offlineDb.busca_ativa_cache,
       offlineDb.historico_cache,
+      offlineDb.lembretes_cache,
       offlineDb.snapshots,
     ],
     async () => {
       await offlineDb.profiles.delete(userId)
       await offlineDb.busca_ativa_cache.where('userId').equals(userId).delete()
       await offlineDb.historico_cache.where('userId').equals(userId).delete()
+      await offlineDb.lembretes_cache.where('userId').equals(userId).delete()
       await offlineDb.snapshots.delete(userId)
     },
   )
@@ -131,6 +149,7 @@ export async function saveTeamSnapshot(
   profile: Profile,
   patients: Patient[],
   visits: Visit[],
+  reminders: ReminderStamp[] | null,
   requestedAt: number,
 ) {
   await offlineDb.transaction(
@@ -140,6 +159,7 @@ export async function saveTeamSnapshot(
       offlineDb.snapshots,
       offlineDb.busca_ativa_cache,
       offlineDb.historico_cache,
+      offlineDb.lembretes_cache,
       offlineDb.sync_queue,
     ],
     async () => {
@@ -163,6 +183,18 @@ export async function saveTeamSnapshot(
           .filter((visit) => visit.microarea_id === profile.microarea_id)
           .map((visit) => ({ ...visit, userId: profile.id })),
       )
+      if (reminders) {
+        await offlineDb.lembretes_cache.bulkPut(
+          reminders
+            .filter(
+              (reminder) => reminder.microarea_id === profile.microarea_id,
+            )
+            .map((reminder) => ({ ...reminder, userId: profile.id })),
+        )
+      }
+      const remoteReminderIds = new Set(
+        reminders?.map((reminder) => reminder.id) ?? [],
+      )
       const acknowledged = await offlineDb.sync_queue
         .where('[userId+sincronizado]')
         .equals([profile.id, 1])
@@ -175,8 +207,9 @@ export async function saveTeamSnapshot(
             (action) =>
               action.acknowledgedAt !== undefined &&
               action.acknowledgedAt <= requestedAt &&
-              (action.kind === 'reminder' ||
-                remoteEventIds.has(action.eventId)),
+              (action.kind === 'reminder'
+                ? remoteReminderIds.has(action.eventId)
+                : remoteEventIds.has(action.eventId)),
           )
           .map((action) => action.eventId),
       )
@@ -184,6 +217,8 @@ export async function saveTeamSnapshot(
         userId: profile.id,
         fetchedAt: new Date().toISOString(),
         requestedAt,
+        remindersFetched:
+          reminders !== null || previous?.remindersFetched === true,
       })
     },
   )
@@ -359,6 +394,36 @@ export async function readCachedHistory(
   return [...byId.values()].sort(
     (a, b) => Date.parse(b.created_at_device) - Date.parse(a.created_at_device),
   )
+}
+
+export async function readLastReminder(profile: Profile, code: string) {
+  const [snapshot, reminders, actions] = await Promise.all([
+    offlineDb.snapshots.get(profile.id),
+    offlineDb.lembretes_cache
+      .where('[userId+codigo_paciente]')
+      .equals([profile.id, code])
+      .toArray(),
+    offlineDb.sync_queue.where('userId').equals(profile.id).toArray(),
+  ])
+  const matchingActions = actions.filter(
+    (action) =>
+      action.kind === 'reminder' &&
+      action.microareaId === profile.microarea_id &&
+      action.payload.code === code,
+  )
+  const confirmed = [
+    ...reminders
+      .filter((reminder) => reminder.microarea_id === profile.microarea_id)
+      .map((reminder) => reminder.created_at),
+    ...matchingActions.flatMap((action) =>
+      action.sincronizado === 1 && action.syncedAt ? [action.syncedAt] : [],
+    ),
+  ].sort((a, b) => Date.parse(b) - Date.parse(a))
+  return {
+    lastSentAt: confirmed[0] ?? null,
+    known: snapshot?.remindersFetched === true,
+    pending: matchingActions.some((action) => action.sincronizado === 0),
+  }
 }
 
 export function getPendingCount(userId: string) {
