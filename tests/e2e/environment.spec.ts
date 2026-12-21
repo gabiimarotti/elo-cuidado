@@ -81,6 +81,15 @@ test('o app shell permanece acessível offline', async ({ page, context }) => {
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Elo Cuidado' })).toBeVisible()
   await expect(page.getByText('Offline', { exact: true })).toBeVisible()
+  await expect
+    .poll(() =>
+      page
+        .locator('.hero-visual img')
+        .evaluate(
+          (image: HTMLImageElement) => image.complete && image.naturalWidth > 0,
+        ),
+    )
+    .toBe(true)
   await page.getByRole('link', { name: 'Guias de saúde da mulher' }).click()
   await expect(
     page.getByRole('heading', { name: 'Guias de saúde da mulher' }),

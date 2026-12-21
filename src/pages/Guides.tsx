@@ -1,11 +1,10 @@
 import {
   ArrowLeft,
   Baby,
-  BookOpen,
+  BookOpenText,
   CalendarCheck,
   ClipboardCheck,
-  HeartPulse,
-  Microscope,
+  ClipboardList,
   PackageCheck,
   ShieldAlert,
   Stethoscope,
@@ -38,14 +37,14 @@ export default function Guides() {
             </p>
           </div>
           <span className="access-icon amber">
-            <BookOpen size={30} />
+            <BookOpenText size={30} strokeWidth={1.7} />
           </span>
         </div>
         <ClinicalNotice />
         <section className="guide-card">
           <div className="guide-heading">
-            <span className="care-icon care-0">
-              <Microscope size={25} />
+            <span className="care-icon guide-topic-icon">
+              <TestTubeDiagonal size={25} strokeWidth={1.7} />
             </span>
             <div>
               <h2>Teste DNA-HPV e autocoleta</h2>
@@ -131,7 +130,7 @@ export default function Guides() {
         </section>
         <section className="guide-card">
           <div className="guide-heading">
-            <span className="care-icon care-1">
+            <span className="care-icon guide-topic-icon">
               <Baby size={25} />
             </span>
             <div>
@@ -146,7 +145,7 @@ export default function Guides() {
               <p>Iniciar o pré-natal na UBS.</p>
             </div>
             <div>
-              <HeartPulse />
+              <ClipboardList />
               <strong>7 consultas ou mais</strong>
               <p>Manter o acompanhamento conforme orientação da equipe.</p>
             </div>

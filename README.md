@@ -99,3 +99,9 @@ O conteúdo educativo do MVP referencia as seguintes fontes oficiais:
 O arquivo de configuração do Codex em `.codex/config.toml` contém a integração MCP restrita ao projeto de demonstração e somente leitura, com autenticação via `codex mcp login supabase`.
 
 **Privacidade:** todos os dados clínicos e pessoais usados no MVP devem ser sintéticos. Conteúdo educativo não substitui a avaliação de um profissional de saúde.
+
+## Acessos públicos de demonstração e identidade visual
+
+Os campos `VITE_DEMO_ACS1_PASSWORD`, `VITE_DEMO_ACS2_PASSWORD` e `VITE_DEMO_GESTORA_PASSWORD` são opcionais e públicos no build. Configure somente as senhas das três contas sintéticas da demonstração. Nunca utilize senhas de contas reais ou administrativas nessas variáveis.
+
+Foto ilustrativa da página inicial: [Thirdman / Pexels](https://www.pexels.com/photo/a-woman-with-short-hair-consulting-a-doctor-7659861/).

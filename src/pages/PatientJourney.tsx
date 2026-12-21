@@ -3,8 +3,8 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
-  Microscope,
-  HeartPulse,
+  TestTubeDiagonal,
+  FileHeart,
   LockKeyhole,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -144,7 +144,7 @@ export default function PatientJourney() {
             </p>
           </div>
           <span className="access-icon rose">
-            <HeartPulse size={30} />
+            <FileHeart size={30} strokeWidth={1.7} />
           </span>
         </div>
         {journey ? (
@@ -193,7 +193,7 @@ export default function PatientJourney() {
                   </p>
                 </div>
                 <span className="access-icon">
-                  <Microscope size={28} />
+                  <TestTubeDiagonal size={28} strokeWidth={1.7} />
                 </span>
               </div>
               <Link className="guide-button" to="/guias">

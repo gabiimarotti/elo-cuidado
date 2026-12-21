@@ -28,14 +28,16 @@ export default defineConfig({
         start_url: '/',
         scope: '/',
         display: 'standalone',
-        theme_color: '#0f766e',
-        background_color: '#f0fdfa',
+        theme_color: '#a64f61',
+        background_color: '#fff7f5',
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
         ],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,png,ico,svg,webmanifest}'] },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,png,jpg,jpeg,ico,svg,webmanifest}'],
+      },
     }),
   ],
 })
