@@ -23,6 +23,7 @@ export type Database = {
           indicador_janela: string
           linha_cuidado: string
           microarea_id: string
+          pin_acesso: string | null
           pin_demo: string
           prioridade: string
           status_busca_ativa: string
@@ -38,6 +39,7 @@ export type Database = {
           indicador_janela: string
           linha_cuidado: string
           microarea_id: string
+          pin_acesso?: string | null
           pin_demo: string
           prioridade: string
           status_busca_ativa?: string
@@ -52,6 +54,7 @@ export type Database = {
           indicador_janela?: string
           linha_cuidado?: string
           microarea_id?: string
+          pin_acesso?: string | null
           pin_demo?: string
           prioridade?: string
           status_busca_ativa?: string
@@ -188,6 +191,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      gerar_acesso_paciente: {
+        Args: { p_codigo_paciente: string }
+        Returns: Json
+      }
       jornada_paciente: {
         Args: { p_codigo_paciente: string; p_pin_demo: string }
         Returns: Json

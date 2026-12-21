@@ -14,6 +14,7 @@ import {
   queueReminder,
   queueVisit,
   readCachedHistory,
+  readLastReminder,
   type VisitPayload,
 } from '../lib/offline-db'
 import {
@@ -180,10 +181,11 @@ export function HistoryDialog({
   const result = useLiveQuery(async () => {
     if (!profile) return { history: [], error: 'Perfil indisponível.' }
     try {
-      return {
-        history: await readCachedHistory(profile, patient.codigo_paciente),
-        error: '',
-      }
+      const [history, reminder] = await Promise.all([
+        readCachedHistory(profile, patient.codigo_paciente),
+        readLastReminder(profile, patient.codigo_paciente),
+      ])
+      return { history, reminder, error: '' }
     } catch {
       return {
         history: [],
@@ -193,12 +195,36 @@ export function HistoryDialog({
   }, [profile?.id, profile?.microarea_id, patient.codigo_paciente])
   const history = result?.history
   const error = result?.error
+  const reminder = result?.reminder
   return (
     <Modal title="Histórico de visitas" close={close}>
       <p className="modal-context">
         <CalendarClock size={19} />
         {patient.codigo_paciente}
       </p>
+      {reminder && (
+        <section className="last-reminder" aria-label="Último lembrete enviado">
+          <MessageCircle size={20} aria-hidden="true" />
+          <div>
+            <strong>Último lembrete enviado (simulado)</strong>
+            <p>
+              {reminder.lastSentAt
+                ? new Intl.DateTimeFormat('pt-BR', {
+                    dateStyle: 'short',
+                    timeStyle: 'short',
+                  }).format(new Date(reminder.lastSentAt))
+                : reminder.known
+                  ? 'Nenhum lembrete registrado.'
+                  : 'Sincronize para consultar os lembretes anteriores.'}
+            </p>
+            {reminder.pending && (
+              <span className="pending-badge">
+                Lembrete aguardando sincronização
+              </span>
+            )}
+          </div>
+        </section>
+      )}
       {error ? (
         <p role="alert" className="form-error">
           {error}

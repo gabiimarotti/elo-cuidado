@@ -56,6 +56,15 @@ test('páginas públicas têm contraste, navegação e aviso clínico acessívei
   await expect(
     page.getByRole('heading', { name: 'Guias de saúde da mulher' }),
   ).toBeVisible()
+  await expect(page.locator('.guide-steps').getByRole('listitem')).toHaveCount(
+    5,
+  )
+  await expect(
+    page.locator('.guide-milestones').getByRole('listitem'),
+  ).toHaveCount(3)
+  await expect(
+    page.locator('.guide-steps, .guide-milestones').getByRole('button'),
+  ).toHaveCount(0)
   const alerts = page.locator('.alert-guide')
   await expect(alerts.getByRole('note')).toContainText('SAMU (192)')
   await expect(alerts.getByRole('note')).toContainText('não substituem')

@@ -7,7 +7,7 @@ import {
   FileHeart,
   LockKeyhole,
 } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import PublicLayout from '../components/PublicLayout'
 import ClinicalNotice from '../components/ClinicalNotice'
 import CareProgress from '../components/CareProgress'
@@ -19,11 +19,15 @@ import {
   type Journey,
 } from '../lib/patient-journey'
 import { useOnline } from '../lib/use-online'
-import { careLabel } from '../lib/team'
-import { StatusBadge } from '../components/PatientBadge'
+import { careLabel, statusLabel } from '../lib/team'
+import { getNextCareAction } from '../lib/care-progress'
 
 export default function PatientJourney() {
-  const [code, setCode] = useState('')
+  const [searchParams] = useSearchParams()
+  const [code, setCode] = useState(() => {
+    const requested = searchParams.get('codigo')?.trim().toUpperCase() ?? ''
+    return /^PAC-[0-9]{3}$/.test(requested) ? requested : ''
+  })
   const [pin, setPin] = useState('')
   const [journey, setJourney] = useState<Journey | null>(null)
   const [busy, setBusy] = useState(false)
@@ -171,17 +175,19 @@ export default function PatientJourney() {
                   Não foi possível salvar a jornada para acesso offline.
                 </p>
               )}
-              <CareProgress patient={journey} />
-              <div className="journey-next">
-                <ArrowRight size={20} />
-                <div>
-                  <strong>Acompanhamento</strong>
-                  <p>{journey.indicador_janela}</p>
-                </div>
+              <div className="journey-current">
+                <h3 className="journey-label">Situação atual</h3>
+                <CareProgress patient={journey} />
               </div>
-              <div className="journey-status">
-                <StatusBadge status={journey.status_busca_ativa} />
-              </div>
+              <section className="journey-next" aria-label="Seu próximo passo">
+                <h3 className="journey-label">Seu próximo passo</h3>
+                <p className="journey-action">{getNextCareAction(journey)}</p>
+                <p className="journey-window">{journey.indicador_janela}</p>
+              </section>
+              <dl className="journey-status">
+                <dt>Acompanhamento pela UBS</dt>
+                <dd>{statusLabel(journey.status_busca_ativa)}</dd>
+              </dl>
             </section>
             <section className="patient-guide-card">
               <div className="patient-guide-info">
@@ -206,7 +212,7 @@ export default function PatientJourney() {
           <section className="form-card">
             <h2>Acesse sua jornada</h2>
             <p className="subtle">
-              Informe o código fictício e o PIN de demonstração.
+              Informe o código da paciente e o PIN recebido da equipe de saúde.
             </p>
             <form className="login-form" onSubmit={(e) => void submit(e)}>
               <label htmlFor="patient-code">Código da paciente</label>
@@ -222,12 +228,12 @@ export default function PatientJourney() {
                 id="patient-pin"
                 type="password"
                 inputMode="numeric"
-                pattern="[0-9]{4}"
-                maxLength={4}
+                pattern="[0-9]{4}([0-9]{2})?"
+                maxLength={6}
                 value={pin}
                 onChange={(e) => setPin(e.target.value)}
                 required
-                placeholder="1234"
+                placeholder="Informe seu PIN"
               />
               {error && (
                 <p className="form-error" role="alert">

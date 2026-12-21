@@ -2,8 +2,12 @@ import type { Tables } from './database.types'
 import { supabase, clientForUser } from './supabase'
 
 export type Profile = Tables<'perfis_equipe'>
-export type Patient = Omit<Tables<'busca_ativa'>, 'pin_demo'>
+export type Patient = Omit<Tables<'busca_ativa'>, 'pin_demo' | 'pin_acesso'>
 export type Visit = Tables<'historico_visitas'>
+export type ReminderStamp = Pick<
+  Tables<'lembretes_simulados'>,
+  'id' | 'codigo_paciente' | 'microarea_id' | 'created_at'
+>
 export class TeamConnectionError extends Error {
   readonly retryable: boolean
   constructor(message: string, retryable: boolean) {
@@ -91,6 +95,24 @@ export async function fetchTeamHistory(userId: string) {
     .order('created_at_device', { ascending: false })
   if (error) throw new Error('Não foi possível carregar o histórico.')
   return data
+}
+
+export async function fetchTeamReminders(
+  userId: string,
+): Promise<ReminderStamp[]> {
+  const client = await clientForUser(userId)
+  const reminders: ReminderStamp[] = []
+  const pageSize = 500
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await client
+      .from('lembretes_simulados')
+      .select('id,codigo_paciente,microarea_id,created_at')
+      .order('id')
+      .range(offset, offset + pageSize - 1)
+    if (error) throw new Error('Não foi possível consultar os lembretes.')
+    reminders.push(...data)
+    if (data.length < pageSize) return reminders
+  }
 }
 
 export async function registerVisit(

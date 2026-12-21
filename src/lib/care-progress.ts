@@ -125,6 +125,18 @@ export function getCareProgress(
       }
     }
     if (
+      stage.includes('visita puerperal pendente') ||
+      window.includes('sem visita')
+    ) {
+      return {
+        kind: 'milestones',
+        completed: 0,
+        total: 2,
+        summary: 'Visita puerperal pendente',
+        steps: stepsFor(labels, 0),
+      }
+    }
+    if (
       stage.includes('visita inicial registrada') ||
       stage.includes('visita puerperal concluida') ||
       window.includes('visita registrada')
@@ -144,19 +156,37 @@ export function getCareProgress(
         ],
       }
     }
-    if (
-      stage.includes('visita puerperal pendente') ||
-      window.includes('sem visita')
-    ) {
-      return {
-        kind: 'milestones',
-        completed: 0,
-        total: 2,
-        summary: 'Visita puerperal pendente',
-        steps: stepsFor(labels, 0),
-      }
-    }
   }
   // Unknown descriptions remain visible as text until structured progress is available.
   return null
+}
+
+export function getNextCareAction(patient: CareProgressInput): string {
+  const progress = getCareProgress(patient)
+  if (!progress) return 'Confirme sua próxima etapa com a equipe da UBS.'
+  if (progress.completed === progress.total)
+    return 'Confirme os próximos cuidados com sua equipe de saúde.'
+
+  if (progress.kind === 'consultations') {
+    return progress.completed === 0
+      ? 'Agende sua primeira consulta de pré-natal com a UBS.'
+      : `Confirme sua ${progress.completed + 1}ª consulta de pré-natal com a UBS.`
+  }
+
+  const current = progress.steps.find((step) => step.state === 'current')
+  if (patient.linha_cuidado === 'DNA-HPV') {
+    if (current?.label === 'Agendar')
+      return 'Agende seu exame com a equipe da UBS.'
+    if (current?.label === 'Exame')
+      return 'Compareça ao exame na data combinada com a UBS.'
+    if (current?.label === 'Retorno')
+      return 'Combine o retorno do resultado com a UBS.'
+    return 'Confirme com a UBS se há retorno do exame a realizar.'
+  }
+
+  if (current?.label === 'Visita')
+    return 'Combine a visita domiciliar com a equipe da UBS.'
+  if (current?.label === 'Retorno')
+    return 'Combine seu retorno puerperal com a UBS.'
+  return 'Confirme com a UBS se há retorno previsto.'
 }

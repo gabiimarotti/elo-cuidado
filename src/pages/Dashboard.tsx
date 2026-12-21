@@ -18,6 +18,7 @@ import { emptyFilters, filterPatients } from '../lib/patient-filters'
 import { PriorityBadge, StatusBadge } from '../components/PatientBadge'
 import RefreshBar from '../components/RefreshBar'
 import CareProgress from '../components/CareProgress'
+import PatientAccess from '../components/PatientAccess'
 
 const lineIcons = [Microscope, HeartPulse, Baby]
 const priorities = [
@@ -226,6 +227,7 @@ export default function Dashboard() {
                 <p className="dashboard-patient-window">
                   {patient.indicador_janela}
                 </p>
+                <PatientAccess code={patient.codigo_paciente} />
               </article>
             ))}
           </div>

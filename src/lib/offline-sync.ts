@@ -8,6 +8,7 @@ import {
 import {
   fetchPatients,
   fetchTeamHistory,
+  fetchTeamReminders,
   registerReminder,
   registerVisit,
   type Profile,
@@ -16,11 +17,12 @@ import { supabase } from './supabase'
 
 export async function refreshTeamCache(profile: Profile) {
   const requestedAt = performance.timeOrigin + performance.now()
-  const [patients, history] = await Promise.all([
+  const [patients, history, reminders] = await Promise.all([
     fetchPatients(profile.id),
     fetchTeamHistory(profile.id),
+    fetchTeamReminders(profile.id).catch(() => null),
   ])
-  await saveTeamSnapshot(profile, patients, history, requestedAt)
+  await saveTeamSnapshot(profile, patients, history, reminders, requestedAt)
 }
 
 type SyncResult = { pending: number; error: string | null; sent: number }
@@ -118,6 +120,7 @@ async function acknowledge(
     [
       offlineDb.sync_queue,
       offlineDb.historico_cache,
+      offlineDb.lembretes_cache,
       offlineDb.busca_ativa_cache,
     ],
     async () => {
@@ -152,6 +155,14 @@ async function acknowledge(
             userId: action.userId,
           })
         }
+      } else {
+        await offlineDb.lembretes_cache.put({
+          userId: action.userId,
+          id: action.eventId,
+          codigo_paciente: action.payload.code,
+          microarea_id: action.microareaId,
+          created_at: syncedAt,
+        })
       }
       await offlineDb.sync_queue.update(action.eventId, {
         sincronizado: 1,
