@@ -1,10 +1,11 @@
 import { createClient } from '@supabase/supabase-js'
+import type { Database } from './database.types'
 import { readSupabaseConfig } from './supabase-config'
 
 const config = readSupabaseConfig(import.meta.env)
 
 export const supabase = config
-  ? createClient(config.url, config.publishableKey)
+  ? createClient<Database>(config.url, config.publishableKey)
   : null
 
 export async function checkSupabaseConnection(signal: AbortSignal) {

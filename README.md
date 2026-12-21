@@ -41,6 +41,18 @@ npx supabase link --project-ref <referencia-do-projeto>
 npx supabase db query --remote --read-only 'select 1 as conectado'
 ```
 
-Migrações futuras serão versionadas no diretório `supabase/`. O arquivo de configuração do Codex em `.codex/config.toml` contém a integração MCP restrita ao projeto de demonstração e somente leitura, com autenticação via `codex mcp login supabase`.
+As migrações em `supabase/migrations/` criam as quatro tabelas, as políticas RLS, as RPCs transacionais e 15 registros fictícios. Para aplicá-las ao projeto de demonstração vinculado:
+
+```sh
+npx supabase db push --remote --skip-vault --yes
+```
+
+O cadastro público de usuários fica desativado. As contas de demonstração são provisionadas pela API administrativa a partir do computador de desenvolvimento, seguindo as instruções em [supabase/README.md](supabase/README.md). Os testes do backend utilizam uma transação com rollback e logins reais da demonstração:
+
+```sh
+npm run test:backend
+```
+
+O arquivo de configuração do Codex em `.codex/config.toml` contém a integração MCP restrita ao projeto de demonstração e somente leitura, com autenticação via `codex mcp login supabase`.
 
 **Privacidade:** todos os dados clínicos e pessoais usados no MVP devem ser sintéticos. Conteúdo educativo não substitui a avaliação de um profissional de saúde.
