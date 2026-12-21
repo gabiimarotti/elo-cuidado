@@ -37,14 +37,18 @@ export default function Guides() {
             </p>
           </div>
           <span className="access-icon amber">
-            <BookOpenText size={30} strokeWidth={1.7} />
+            <BookOpenText size={30} strokeWidth={1.7} aria-hidden="true" />
           </span>
         </div>
         <ClinicalNotice />
         <section className="guide-card">
           <div className="guide-heading">
             <span className="care-icon guide-topic-icon">
-              <TestTubeDiagonal size={25} strokeWidth={1.7} />
+              <TestTubeDiagonal
+                size={25}
+                strokeWidth={1.7}
+                aria-hidden="true"
+              />
             </span>
             <div>
               <h2>Teste DNA-HPV e autocoleta</h2>
@@ -58,9 +62,9 @@ export default function Guides() {
             rastreamento e, em situações previstas pelo protocolo, pode oferecer
             a autocoleta.
           </p>
-          <ol className="guide-steps">
+          <ol className="guide-steps" role="list">
             <li>
-              <Stethoscope />
+              <Stethoscope aria-hidden="true" />
               <div>
                 <strong>Converse com a UBS</strong>
                 <p>
@@ -70,7 +74,7 @@ export default function Guides() {
               </div>
             </li>
             <li>
-              <PackageCheck />
+              <PackageCheck aria-hidden="true" />
               <div>
                 <strong>Receba o kit e a orientação</strong>
                 <p>
@@ -80,7 +84,7 @@ export default function Guides() {
               </div>
             </li>
             <li>
-              <Hand />
+              <Hand aria-hidden="true" />
               <div>
                 <strong>Escolha um local reservado</strong>
                 <p>
@@ -90,7 +94,7 @@ export default function Guides() {
               </div>
             </li>
             <li>
-              <TestTubeDiagonal />
+              <TestTubeDiagonal aria-hidden="true" />
               <div>
                 <strong>Faça a autocoleta</strong>
                 <p>
@@ -100,7 +104,7 @@ export default function Guides() {
               </div>
             </li>
             <li>
-              <ClipboardCheck />
+              <ClipboardCheck aria-hidden="true" />
               <div>
                 <strong>Entregue a amostra e acompanhe</strong>
                 <p>
@@ -131,30 +135,36 @@ export default function Guides() {
         <section className="guide-card">
           <div className="guide-heading">
             <span className="care-icon guide-topic-icon">
-              <Baby size={25} />
+              <Baby size={25} aria-hidden="true" />
             </span>
             <div>
               <h2>Pré-natal e puerpério</h2>
               <p>Marcos da Rede Alyne</p>
             </div>
           </div>
-          <div className="guide-milestones">
-            <div>
-              <CalendarCheck />
-              <strong>Até 12 semanas</strong>
-              <p>Iniciar o pré-natal na UBS.</p>
-            </div>
-            <div>
-              <ClipboardList />
-              <strong>7 consultas ou mais</strong>
-              <p>Manter o acompanhamento conforme orientação da equipe.</p>
-            </div>
-            <div>
-              <Baby />
-              <strong>Até o 7º dia pós-parto</strong>
-              <p>Acompanhar a puérpera e o bebê com visita da equipe.</p>
-            </div>
-          </div>
+          <ul className="guide-milestones" role="list">
+            <li>
+              <CalendarCheck aria-hidden="true" />
+              <div>
+                <strong>Até 12 semanas</strong>
+                <p>Iniciar o pré-natal na UBS.</p>
+              </div>
+            </li>
+            <li>
+              <ClipboardList aria-hidden="true" />
+              <div>
+                <strong>7 consultas ou mais</strong>
+                <p>Manter o acompanhamento conforme orientação da equipe.</p>
+              </div>
+            </li>
+            <li>
+              <Baby aria-hidden="true" />
+              <div>
+                <strong>Até o 7º dia pós-parto</strong>
+                <p>Acompanhar a puérpera e o bebê com visita da equipe.</p>
+              </div>
+            </li>
+          </ul>
           <a
             className="source-link"
             href="https://bvsms.saude.gov.br/bvs/saudelegis/gm/2024/prt5350_13_09_2024.html"
@@ -167,7 +177,7 @@ export default function Guides() {
         <section className="guide-card alert-guide">
           <div className="guide-heading">
             <span className="metric-icon red">
-              <ShieldAlert size={25} />
+              <ShieldAlert size={25} aria-hidden="true" />
             </span>
             <div>
               <h2>Sinais de alerta</h2>

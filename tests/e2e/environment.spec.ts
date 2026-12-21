@@ -36,6 +36,15 @@ test('a paciente acessa sua jornada fictícia no Supabase', async ({ page }) => 
   await expect(
     page.getByRole('listitem', { name: 'Agendar: etapa atual' }),
   ).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'Situação atual' }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('region', { name: 'Seu próximo passo' }),
+  ).toContainText('Agende seu exame com a equipe da UBS.')
+  await expect(
+    page.getByRole('region', { name: 'Seu próximo passo' }).getByRole('button'),
+  ).toHaveCount(0)
   await expect(page.getByText(/não realizam diagnóstico/)).toBeVisible()
 })
 
@@ -61,6 +70,9 @@ test('a gestante visualiza quatro das sete consultas registradas', async ({
   await expect(
     page.getByText('Próxima consulta prevista em 5 dias'),
   ).toBeVisible()
+  await expect(
+    page.getByRole('region', { name: 'Seu próximo passo' }),
+  ).toContainText('Confirme sua 5ª consulta de pré-natal com a UBS.')
 })
 
 test('o app shell permanece acessível offline', async ({ page, context }) => {
@@ -119,6 +131,9 @@ test('a paciente consulta puerpério, encerra a jornada e acessa os guias', asyn
   await expect(
     page.getByRole('listitem', { name: 'Visita: etapa atual' }),
   ).toBeVisible()
+  await expect(
+    page.getByRole('region', { name: 'Seu próximo passo' }),
+  ).toContainText('Combine a visita domiciliar com a equipe da UBS.')
   await page.getByRole('button', { name: 'Sair da jornada' }).click()
   await expect(page.getByLabel('PIN', { exact: true })).toHaveValue('')
   await page

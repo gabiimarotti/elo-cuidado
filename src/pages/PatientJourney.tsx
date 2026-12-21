@@ -19,8 +19,8 @@ import {
   type Journey,
 } from '../lib/patient-journey'
 import { useOnline } from '../lib/use-online'
-import { careLabel } from '../lib/team'
-import { StatusBadge } from '../components/PatientBadge'
+import { careLabel, statusLabel } from '../lib/team'
+import { getNextCareAction } from '../lib/care-progress'
 
 export default function PatientJourney() {
   const [searchParams] = useSearchParams()
@@ -175,17 +175,19 @@ export default function PatientJourney() {
                   Não foi possível salvar a jornada para acesso offline.
                 </p>
               )}
-              <CareProgress patient={journey} />
-              <div className="journey-next">
-                <ArrowRight size={20} />
-                <div>
-                  <strong>Acompanhamento</strong>
-                  <p>{journey.indicador_janela}</p>
-                </div>
+              <div className="journey-current">
+                <h3 className="journey-label">Situação atual</h3>
+                <CareProgress patient={journey} />
               </div>
-              <div className="journey-status">
-                <StatusBadge status={journey.status_busca_ativa} />
-              </div>
+              <section className="journey-next" aria-label="Seu próximo passo">
+                <h3 className="journey-label">Seu próximo passo</h3>
+                <p className="journey-action">{getNextCareAction(journey)}</p>
+                <p className="journey-window">{journey.indicador_janela}</p>
+              </section>
+              <dl className="journey-status">
+                <dt>Acompanhamento pela UBS</dt>
+                <dd>{statusLabel(journey.status_busca_ativa)}</dd>
+              </dl>
             </section>
             <section className="patient-guide-card">
               <div className="patient-guide-info">

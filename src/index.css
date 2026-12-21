@@ -1273,28 +1273,37 @@ small {
   color: #536f63;
   line-height: 1.6;
 }
-.guide-steps {
+.guide-steps,
+.guide-milestones {
   display: grid;
   list-style: none;
-  gap: 8px;
   padding: 0;
+  border-top: 1px solid var(--border);
 }
-.guide-steps li {
+.guide-steps li,
+.guide-milestones li {
   display: flex;
   align-items: start;
-  gap: 12px;
-  padding: 14px;
-  border-radius: 10px;
-  background: #f1f7f3;
+  gap: 14px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--border);
 }
-.guide-steps li svg {
-  color: #26836b;
+.guide-steps li svg,
+.guide-milestones li svg {
+  color: var(--accent-dark);
   flex-shrink: 0;
+  width: 27px;
+  height: 27px;
+  margin-top: 2px;
+  stroke-width: 1.8;
 }
-.guide-steps strong {
-  color: #275f50;
+.guide-steps strong,
+.guide-milestones strong {
+  color: var(--ink);
+  display: block;
 }
-.guide-steps p {
+.guide-steps p,
+.guide-milestones p {
   margin-top: 5px;
 }
 .source-link {
@@ -1304,31 +1313,6 @@ small {
   min-height: 44px;
   display: flex;
   align-items: center;
-}
-.guide-milestones {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-.guide-milestones > div {
-  border-radius: 12px;
-  background: #eef7f2;
-  padding: 15px;
-}
-.guide-milestones svg {
-  color: #26836b;
-  margin-bottom: 9px;
-}
-.guide-milestones strong {
-  display: block;
-  color: #275f50;
-  font-size: 0.91rem;
-}
-.guide-milestones p {
-  font-size: 0.83rem;
-  color: #536f65;
-  line-height: 1.4;
-  margin-top: 6px;
 }
 .alert-guide ul {
   padding-left: 23px;
@@ -1648,9 +1632,6 @@ small {
   }
   .modal-actions button {
     flex: 1;
-  }
-  .guide-milestones {
-    grid-template-columns: 1fr;
   }
   .guide-card {
     padding: 17px;
@@ -2058,7 +2039,7 @@ small {
   line-height: 1.4;
 }
 .journey-card .care-progress {
-  margin-top: 9px;
+  margin-top: 4px;
 }
 .journey-card .care-progress-summary {
   font-size: 1.1rem;
@@ -2066,37 +2047,50 @@ small {
 .journey-card .care-steps {
   margin: 18px 0 5px;
 }
-.journey-next {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  background: #f1f7f3;
-  border-radius: 12px;
-  padding: 14px;
-  color: #23715f;
-  margin-top: 8px;
-}
-.journey-next svg {
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-.journey-next strong {
-  color: #2a5b4f;
+.journey-label {
+  color: var(--muted);
   font-size: 0.88rem;
+  font-weight: 650;
+  letter-spacing: normal;
 }
-.journey-next p {
-  color: #79565b;
+.journey-current {
+  margin-top: 12px;
+}
+.journey-next {
+  border-left: 3px solid var(--accent);
+  padding: 4px 0 4px 15px;
+  margin-top: 10px;
+}
+.journey-next .journey-label {
+  color: var(--accent-dark);
+}
+.journey-action {
+  color: var(--ink);
+  font-size: clamp(1.12rem, 2.2vw, 1.4rem);
+  font-weight: 700;
+  line-height: 1.4;
+  margin-top: 5px;
+}
+.journey-window {
+  color: var(--muted);
   font-size: 0.9rem;
   line-height: 1.45;
-  margin-top: 4px;
+  margin-top: 5px;
 }
 .journey-status {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin-top: 13px;
-  color: #79565b;
+  display: grid;
+  gap: 4px;
+  border-top: 1px solid var(--border);
+  margin-top: 15px;
+  padding-top: 12px;
+  color: var(--muted);
   font-size: 0.82rem;
+}
+.journey-status dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 650;
 }
 .patient-guide-card {
   background: #fff;
@@ -2277,9 +2271,6 @@ small {
   .patient-page .journey-card .care-steps {
     margin: 12px 0 4px;
   }
-  .journey-next {
-    padding: 11px;
-  }
   .patient-guide-card {
     padding: 14px;
     gap: 11px;
@@ -2364,7 +2355,7 @@ small {
 .patient-theme .guide-card > p,
 .patient-theme .guide-card li p,
 .patient-theme .patient-guide-info p,
-.patient-theme .journey-next p,
+.patient-theme .journey-window,
 .patient-theme .guide-milestones p {
   color: var(--muted);
 }
@@ -2411,17 +2402,10 @@ small {
   background: #fffdfc;
   color: #4d3036;
 }
-.patient-theme .journey-next,
-.patient-theme .guide-button,
-.patient-theme .guide-steps li,
-.patient-theme .guide-milestones > div {
+.patient-theme .guide-button {
   background: #fbebe8;
 }
-.patient-theme .journey-next,
-.patient-theme .journey-next strong,
 .patient-theme .guide-button,
-.patient-theme .guide-steps strong,
-.patient-theme .guide-milestones strong,
 .patient-theme .step-caption,
 .patient-theme .step-complete .step-caption,
 .patient-theme .care-progress-summary {
@@ -2429,16 +2413,6 @@ small {
 }
 .patient-theme .guide-button:hover {
   background: #f2d7d6;
-}
-.patient-theme .guide-steps li svg,
-.patient-theme .guide-milestones svg {
-  background: #f8e8be;
-  color: #8a601d;
-  width: 36px;
-  height: 36px;
-  padding: 8px;
-  border-radius: 9px;
-  stroke-width: 1.8;
 }
 .patient-theme .care-step:not(:last-child)::after {
   background: #ebd7d9;
@@ -2500,26 +2474,18 @@ small {
   background: #fff;
 }
 .guides-theme :is(.access-icon.amber, .guide-topic-icon) {
-  background: #f6e7b9;
+  background: transparent;
   color: #80551b;
 }
-.guides-theme .guide-steps li,
-.guides-theme .guide-milestones > div {
-  background: #faf7ef;
+.guides-theme .guide-heading :is(.guide-topic-icon, .metric-icon) {
+  background: transparent;
+  width: 32px;
+  height: 32px;
+  padding: 0;
 }
 .guides-theme .guide-steps strong,
 .guides-theme .guide-milestones strong {
   color: #80551b;
-}
-.guides-theme .guide-steps li svg,
-.guides-theme .guide-milestones svg {
-  background: #f4e1ae;
-  color: #80551b;
-  width: 36px;
-  height: 36px;
-  padding: 8px;
-  border-radius: 9px;
-  stroke-width: 1.8;
 }
 @media (max-width: 600px) {
   .hero-care-icon {
