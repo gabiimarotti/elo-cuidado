@@ -1,0 +1,8 @@
+node_modules
+dist
+playwright-report
+test-results
+coverage
+supabase
+elo_cuidado_especificacao_mvp.md
+package-lock.json
