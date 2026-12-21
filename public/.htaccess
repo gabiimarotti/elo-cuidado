@@ -1,7 +1,14 @@
+<IfModule mod_dir.c>
+  DirectoryIndex index.html
+</IfModule>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
-  # AutoSSL must be active before uploading this build.
+  # Let certificate validation files remain accessible over HTTP.
+  RewriteRule ^\.well-known/ - [L]
+
+  # AutoSSL must be active before accessing the application.
   RewriteCond %{HTTPS} !=on
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 
