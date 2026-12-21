@@ -57,7 +57,7 @@ mkdir -p release
 
 O conteúdo de `dist/` inclui o `.htaccess` preparado para direcionar HTTP para HTTPS, servir os arquivos estáticos e abrir rotas internas da SPA. O arquivo ZIP contém o conteúdo diretamente na raiz.
 
-No cPanel, confirme a pasta raiz do domínio e preserve os arquivos existentes antes de atualizar o site. Envie o ZIP pelo Gerenciador de Arquivos, extraia o conteúdo nessa pasta e confira a presença de `.htaccess` (arquivos ocultos habilitados). Para o domínio principal, normalmente a pasta é `public_html`. O pacote contém apenas o frontend compilado, as imagens e a configuração Apache.
+No cPanel, confirme a pasta raiz do domínio e preserve os arquivos existentes antes de atualizar o site. Envie o ZIP pelo Gerenciador de Arquivos, extraia o conteúdo nessa pasta e confira a presença de `.htaccess` (arquivos ocultos habilitados). Preserve as diretivas geradas pelo cPanel, como o handler PHP existente, ao mesclar as regras do build. Para o domínio principal, normalmente a pasta é `public_html`. O pacote contém apenas o frontend compilado, as imagens e a configuração Apache.
 
 Após publicar, confira o redirecionamento HTTPS, abertura direta de `/guias`, `/paciente`, `/equipe`, `/ubs` e `/acs`, autenticação e instalação PWA no celular. Teste a recarga em modo avião e a sincronização após reconectar.
 
